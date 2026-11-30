@@ -88,11 +88,11 @@ function render(file, page) {
 }
 
 // Page for pasting straight into a Google Sites "embed code" box: data via fetch(BP_API?format=json).
-function renderEmbed(page, apiUrl) {
+function renderEmbed(page, apiUrl, adminUrl) {
   let html = src('Index.html');
   html = html.replace(/<\?!=\s*include\('(\w+)'\)\s*\?>/g, (_, n) => src(n + '.html'));
   html = html.replace(/<\?=\s*page\s*\?>/g, page);
-  return html.replace('<head>', '<head>\n<script>window.BP_API = ' + JSON.stringify(apiUrl) + ';</script>');
+  return html.replace('<head>', '<head>\n<script>window.BP_API = ' + JSON.stringify(apiUrl) + '; window.BP_ADMIN = ' + JSON.stringify(adminUrl || '') + ';</script>');
 }
 
 // Fake API response for dev checks, computed with the real Logic.gs.
@@ -112,7 +112,7 @@ const out = path.join(__dirname, 'out');
 fs.mkdirSync(out, { recursive: true });
 for (const p of ['home', 'plan', 'finance']) fs.writeFileSync(path.join(out, p + '.html'), render('Index', p));
 if (fs.existsSync(path.join(ROOT, 'src', 'Admin.html'))) fs.writeFileSync(path.join(out, 'admin.html'), render('Admin'));
-for (const p of ['home', 'plan', 'finance']) fs.writeFileSync(path.join(out, 'embed-' + p + '.html'), renderEmbed(p, 'https://bp-api.test/exec'));
+for (const p of ['home', 'plan', 'finance']) fs.writeFileSync(path.join(out, 'embed-' + p + '.html'), renderEmbed(p, 'https://bp-api.test/exec', 'https://admin.test/exec'));
 fs.writeFileSync(path.join(out, 'api.json'), apiJson());
 
 // Deliverables: paste-ready pages for Google Sites.
@@ -120,5 +120,5 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'config.json'), '
 const dist = path.join(ROOT, 'dist', 'ฝังใน-Sites');
 fs.mkdirSync(dist, { recursive: true });
 const names = { home: 'หน้าแรก', plan: 'แผนงาน', finance: 'การเงินและบัญชี' };
-for (const p of Object.keys(names)) fs.writeFileSync(path.join(dist, names[p] + '.html'), renderEmbed(p, cfg.apiUrl));
+for (const p of Object.keys(names)) fs.writeFileSync(path.join(dist, names[p] + '.html'), renderEmbed(p, cfg.apiUrl, cfg.adminUrl));
 console.log('built', fs.readdirSync(out).join(' '), '| dist:', fs.readdirSync(dist).join(' '));

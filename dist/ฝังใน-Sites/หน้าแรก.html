@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<script>window.BP_API = "https://script.google.com/macros/s/AKfycbwSFxMEimwmLrIlQa_fpgRJXydvw5jNGv95FYJaq3l6S47oHwaQ4UGlWzZxcNk5779bGA/exec";</script>
+<script>window.BP_API = "https://script.google.com/macros/s/AKfycbwSFxMEimwmLrIlQa_fpgRJXydvw5jNGv95FYJaq3l6S47oHwaQ4UGlWzZxcNk5779bGA/exec"; window.BP_ADMIN = "https://script.google.com/a/macros/smschool.ac.th/s/AKfycbwyR0ViLpdkvsRngKiqRi5GIyl5bFQccY8ZuIpV36Vcqgxv1SOlEJOrkteNN2zpr7cWcA/exec";</script>
 <base target="_top">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -337,7 +337,15 @@ main .skeleton{background:linear-gradient(90deg,var(--border),var(--surface),var
     var s = d.settings || {};
     return h('footer', { class: 'footer' },
       h('b', { text: s.groupName || 'กลุ่มบริหารงบประมาณและแผนงาน' }), h('br'),
-      s.schoolName || '', h('br'), h('small', { text: '© ' + (new Date().getFullYear() + 543) + ' สงวนลิขสิทธิ์' }));
+      s.schoolName || '', h('br'), h('small', { text: '© ' + (new Date().getFullYear() + 543) + ' สงวนลิขสิทธิ์' }),
+      adminLink(s));
+  }
+  // Small link for the team; non-admins who open it just see "ไม่มีสิทธิ์". Opens in a new tab (admin page cannot be framed).
+  function adminLink(s) {
+    var base = safeUrl(s.adminUrl) || safeUrl(window.BP_ADMIN);
+    if (!base) return null;
+    var url = base + (base.indexOf('?') < 0 ? '?' : '&') + 'page=admin';
+    return h('div', { style: 'margin-top:10px' }, ext(url, { 'data-test': 'admin-link', style: 'color:var(--muted);font-size:.8rem;text-decoration:none;opacity:.8' }, '⚙️ ผู้ดูแล'));
   }
 
   /* ---------- home ---------- */

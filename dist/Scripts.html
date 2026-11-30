@@ -109,7 +109,15 @@
     var s = d.settings || {};
     return h('footer', { class: 'footer' },
       h('b', { text: s.groupName || 'กลุ่มบริหารงบประมาณและแผนงาน' }), h('br'),
-      s.schoolName || '', h('br'), h('small', { text: '© ' + (new Date().getFullYear() + 543) + ' สงวนลิขสิทธิ์' }));
+      s.schoolName || '', h('br'), h('small', { text: '© ' + (new Date().getFullYear() + 543) + ' สงวนลิขสิทธิ์' }),
+      adminLink(s));
+  }
+  // Small link for the team; non-admins who open it just see "ไม่มีสิทธิ์". Opens in a new tab (admin page cannot be framed).
+  function adminLink(s) {
+    var base = safeUrl(s.adminUrl) || safeUrl(window.BP_ADMIN);
+    if (!base) return null;
+    var url = base + (base.indexOf('?') < 0 ? '?' : '&') + 'page=admin';
+    return h('div', { style: 'margin-top:10px' }, ext(url, { 'data-test': 'admin-link', style: 'color:var(--muted);font-size:.8rem;text-decoration:none;opacity:.8' }, '⚙️ ผู้ดูแล'));
   }
 
   /* ---------- home ---------- */
