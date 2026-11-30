@@ -6,7 +6,8 @@
 var CACHE_KEY = 'pageData_v1';
 var CACHE_TTL = 300;
 var PAGES = ['home', 'plan', 'finance'];
-var EDITABLE_TABS = [TABS.ann, TABS.events, TABS.docs];
+// Literal names (not TABS.*): Apps Script may run Code.gs before Logic.gs, so no top-level use of Logic globals.
+var EDITABLE_TABS = ['ประกาศ', 'กำหนดการ', 'เอกสาร'];
 
 function doGet(e) {
   var p = (e && e.parameter && e.parameter.page) || 'home';

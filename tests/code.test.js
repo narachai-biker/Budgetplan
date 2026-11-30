@@ -154,3 +154,12 @@ test('admin page is not frameable by other sites (no ALLOWALL)', () => {
   ctx.doGet({ parameter: { page: 'home' } });
   assert.equal(s.state.xframe, 'ALLOWALL');
 });
+
+test('works when Code.gs is loaded before Logic.gs (Apps Script editor order)', () => {
+  const s = makeStubs({
+    'ตั้งค่า': [['คีย์','ค่า']], 'ประกาศ': [ANN_H], 'กำหนดการ': [EV_H], 'เอกสาร': [DOC_H], 'ผู้ดูแล': [['อีเมล','ชื่อ'], ['boss@smschool.ac.th','']],
+  }, { email: 'boss@smschool.ac.th' });
+  const ctx = gas(['Code.gs', 'Logic.gs'], s.globals);
+  assert.equal(ctx.getPageData().today, '2026-11-30');
+  assert.equal(ctx.adminSave('ประกาศ', newAnn).ok, true);
+});
