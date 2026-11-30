@@ -82,6 +82,11 @@ const visible = (page, sel) => page.$$eval(sel, els => els.filter(e => e.offsetP
     check('embed home: existing info system embedded at bottom', info.length === 1 && info[0].includes('AKfycbyT5ZJgkj0MAjpth'), info.join('|'));
     const adm = await page.$$eval('footer a[data-test=admin-link]', a => a.map(x => [x.href, x.target]));
     check('embed home: footer admin link opens admin page in new tab', adm.length === 1 && adm[0][0] === 'https://admin.test/exec?page=admin' && adm[0][1] === '_blank', JSON.stringify(adm));
+    const wf = await page.$$eval('[data-test=wf-step]', e => e.map(x => x.textContent));
+    check('embed home: workflow has 9 steps', wf.length === 9, wf.length);
+    check('embed home: workflow step 1 is งป.1 registration', (wf[0] || '').includes('ขอเลขทะเบียนคุม งป.1'), wf[0]);
+    check('embed home: workflow decision shows both branches', (wf[4] || '').includes('งบประมาณเพียงพอ') && (wf[4] || '').includes('ไม่เพียงพอ'), wf[4]);
+    check('embed home: workflow after info system', await page.evaluate(() => { const a = document.querySelector('iframe[data-test=info-system]'), b = document.querySelector('[data-test=wf-step]'); return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
     check('embed home: no console errors', errors.length === 0, errors.join('|'));
     await page.close(); }
   { const { page } = await open(b, 'embed-plan');
