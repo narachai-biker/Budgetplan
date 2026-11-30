@@ -1,0 +1,101 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const gas = require('./gas');
+const makeStubs = require('./gas-stubs');
+
+const ANN_H = ['id','หัวข้อ','รายละเอียด','งาน','ลิงก์','ปักหมุด','วันเริ่มแสดง','วันหมดอายุ','แสดง'];
+const EV_H = ['id','หัวข้อ','ประเภท','งาน','วันเริ่ม','วันสิ้นสุด','รายละเอียด','ลิงก์','แสดง'];
+const DOC_H = ['id','หน้า','หมวด','ชื่อ','คำอธิบาย','ไอคอน','ลิงก์','ข้อความปุ่ม','ลำดับ','แสดง','ทางลัดหน้าแรก'];
+
+function setup(email) {
+  const tabs = {
+    'ตั้งค่า': [['คีย์','ค่า','คำอธิบาย'], ['groupName','กลุ่มบริหารงบประมาณและแผนงาน',''], ['urlPlan','https://sites/plan','']],
+    'ประกาศ': [ANN_H, ['a1','old','', 'แผนงาน','',false,'','2026-11-01',true], ['a2','live','','ทั่วไป','',true,'','',true]],
+    'กำหนดการ': [EV_H, ['e1','ส่งสรุป','กำหนดส่ง','แผนงาน','2026-12-02','','','',true], ['e2','past','กิจกรรม','การเงิน','2026-11-01','','','',true]],
+    'เอกสาร': [DOC_H, ['d1','แผนงาน','แบบฟอร์ม','งป.1','','📝','https://x','',1,true,true], ['d2','แผนงาน','แบบฟอร์ม','hidden','','','','',2,false,false]],
+    'ผู้ดูแล': [['อีเมล','ชื่อ'], ['Boss@smschool.ac.th','ผอ.']],
+  };
+  const s = makeStubs(tabs, { email });
+  const ctx = gas(['Logic.gs', 'Code.gs'], s.globals);
+  return { ctx, P: gas.plain(ctx), s, tabs };
+}
+const newAnn = { title: 'ใหม่', detail: '', unit: 'ทั่วไป', link: '', pinned: false, start: '', end: '', visible: true };
+
+test('adminSave rejects users not in admin list', () => {
+  const { ctx } = setup('teacher@smschool.ac.th');
+  assert.throws(() => ctx.adminSave('ประกาศ', newAnn), /ไม่มีสิทธิ์/);
+});
+
+test('adminSave rejects anonymous (empty email)', () => {
+  const { ctx } = setup('');
+  assert.throws(() => ctx.adminSave('ประกาศ', newAnn), /ไม่มีสิทธิ์/);
+});
+
+test('adminSave appends new record with generated id and clears cache', () => {
+  const { ctx, s, tabs } = setup('boss@smschool.ac.th');
+  ctx.getPageData();
+  assert.ok(s.state.cache.pageData_v1);
+  const r = ctx.adminSave('ประกาศ', newAnn);
+  assert.equal(r.ok, true);
+  assert.equal(r.id, 'abcdef12');
+  assert.equal(tabs['ประกาศ'].length, 4);
+  assert.equal(tabs['ประกาศ'][3][1], 'ใหม่');
+  assert.equal(s.state.cache.pageData_v1, undefined);
+});
+
+test('adminSave with existing id updates in place', () => {
+  const { ctx, tabs } = setup('boss@smschool.ac.th');
+  ctx.adminSave('ประกาศ', Object.assign({}, newAnn, { id: 'a2', title: 'แก้แล้ว' }));
+  assert.equal(tabs['ประกาศ'].length, 3);
+  assert.equal(tabs['ประกาศ'][2][1], 'แก้แล้ว');
+});
+
+test('adminSave rejects invalid record with validation message', () => {
+  const { ctx } = setup('boss@smschool.ac.th');
+  assert.throws(() => ctx.adminSave('เอกสาร', { page: 'แผนงาน', category: 'x', title: 'y', link: 'drive.google.com' }), /ลิงก์ต้องขึ้นต้นด้วย http/);
+});
+
+test('adminSave rejects unknown tab', () => {
+  const { ctx } = setup('boss@smschool.ac.th');
+  assert.throws(() => ctx.adminSave('ผู้ดูแล', { email: 'x' }), /ไม่รู้จัก/);
+});
+
+test('adminDelete removes the row', () => {
+  const { ctx, tabs } = setup('boss@smschool.ac.th');
+  ctx.adminDelete('เอกสาร', 'd2');
+  assert.equal(tabs['เอกสาร'].length, 2);
+  assert.equal(tabs['เอกสาร'][1][0], 'd1');
+});
+
+test('getPageData filters, adds upcoming, and is cached', () => {
+  const { P, s } = setup('');
+  const d = P.getPageData();
+  assert.equal(d.today, '2026-11-30');
+  assert.equal(d.settings.groupName, 'กลุ่มบริหารงบประมาณและแผนงาน');
+  assert.deepEqual(d.announcements.map(a => a.id), ['a2']);
+  assert.deepEqual(d.documents.map(x => x.id), ['d1']);
+  assert.deepEqual(d.upcoming.map(e => [e.id, e.days, e.urgency]), [['e1', 2, 'urgent']]);
+  const reads = s.state.reads;
+  P.getPageData();
+  assert.equal(s.state.reads, reads);
+});
+
+test('adminGetAll returns unfiltered lists for admins', () => {
+  const { P } = setup('boss@smschool.ac.th');
+  const d = P.adminGetAll();
+  assert.equal(d.email, 'boss@smschool.ac.th');
+  assert.equal(d.announcements.length, 2);
+  assert.equal(d.documents.length, 2);
+  assert.ok(d.sheetUrl.startsWith('https://'));
+});
+
+test('doGet routes pages and defaults to home', () => {
+  const { ctx, s } = setup('');
+  ctx.doGet({ parameter: { page: 'plan' } });
+  assert.equal(s.state.lastTemplate.file, 'Index');
+  assert.equal(s.state.lastTemplate.page, 'plan');
+  ctx.doGet({ parameter: { page: 'evil' } });
+  assert.equal(s.state.lastTemplate.page, 'home');
+  ctx.doGet({ parameter: { page: 'admin' } });
+  assert.equal(s.state.lastTemplate.file, 'Admin');
+});
