@@ -3,3 +3,4 @@ node_modules/
 dev/out/
 dev/shots/
 __pycache__/
+*.zip
