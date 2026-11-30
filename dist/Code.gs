@@ -10,6 +10,7 @@ var PAGES = ['home', 'plan', 'finance'];
 var EDITABLE_TABS = ['ประกาศ', 'กำหนดการ', 'เอกสาร'];
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.format === 'json') return jsonOut_();
   var p = (e && e.parameter && e.parameter.page) || 'home';
   if (p === 'admin') {
     // Admin page is opened directly (not embedded): keep default framing protection.
@@ -23,6 +24,13 @@ function doGet(e) {
     .setTitle('กลุ่มบริหารงบประมาณและแผนงาน')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** Public page data as JSON, for pages pasted directly into Google Sites (embed code). */
+function jsonOut_() {
+  var body;
+  try { body = getPageData(); } catch (err) { body = { error: String(err && err.message || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function include(name) {

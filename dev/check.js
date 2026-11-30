@@ -7,7 +7,10 @@ const results = [];
 const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  ' + info)); };
 
 async function open(b, p, q = '', width = 1280) {
-  const page = await b.newPage({ viewport: { width, height: 900 } });
+  const page = await b.newPage({ viewport: { width, height: 900 }, reducedMotion: q.includes('motion') ? 'no-preference' : 'reduce' });
+  await page.route('https://bp-api.test/**', r => q.includes('apifail') ? r.fulfill({ status: 500, body: 'x', headers: { 'Access-Control-Allow-Origin': '*' } }) : r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(path.join(OUT, 'api.json')) }));
+  // Sandbox has no route to the logo host: serve a stand-in PNG.
+  await page.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }));
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errors.push(m.text()); });
@@ -71,7 +74,26 @@ const visible = (page, sel) => page.$$eval(sel, els => els.filter(e => e.offsetP
     await page.waitForTimeout(300);
     check('home fail: error message', (await page.textContent('body')).includes('โหลดข้อมูลไม่สำเร็จ'));
     await page.close(); }
-  // XSS safety: titles injected as text
+  // EMBED (pasted into Sites; data via fetch JSON)
+  { const { page, errors } = await open(b, 'embed-home');
+    check('embed home: 4 shortcut cards via JSON API', await visible(page, '[data-test=shortcut]') === 4);
+    check('embed home: school logo in hero', await page.$$eval('.badge-logo img', i => i.length) === 1);
+    check('embed home: no console errors', errors.length === 0, errors.join('|'));
+    await page.close(); }
+  { const { page } = await open(b, 'embed-plan');
+    check('embed plan: 16 doc cards via JSON API', await visible(page, '[data-test=doc]') === 16);
+    check('embed plan: single-card category laid out horizontally', await page.$$eval('.grid.single', g => g.length) === 1);
+    await page.close(); }
+  { const { page } = await open(b, 'embed-finance', '?apifail=1');
+    await page.waitForTimeout(300);
+    check('embed api failure: error message', (await page.textContent('body')).includes('โหลดข้อมูลไม่สำเร็จ'));
+    await page.close(); }
+  { const { page, errors } = await open(b, 'plan', '?motion=1');
+    await page.waitForTimeout(1800);
+    check('animations on: cards become visible', await page.$$eval('.card', cs => cs.filter(c => getComputedStyle(c).opacity === '1').length) === 16);
+    check('animations on: stats count up to final value', (await page.textContent('.stat b')) === '16');
+    check('animations on: no console errors', errors.length === 0, errors.join('|'));
+    await page.close(); }
   // MOBILE overflow + screenshots
   fs.mkdirSync(SHOTS, { recursive: true });
   const pages = ['home', 'plan', 'finance'].concat(fs.existsSync(path.join(OUT, 'admin.html')) ? ['admin'] : []);

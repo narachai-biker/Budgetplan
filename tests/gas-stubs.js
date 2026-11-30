@@ -26,6 +26,10 @@ module.exports = function makeStubs(tabs, opts = {}) {
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Session: { getActiveUser: () => ({ getEmail: () => state.email }) },
     Utilities: { formatDate: () => opts.today || '2026-11-30', getUuid: () => 'abcdef12-3456' },
+    ContentService: {
+      MimeType: { JSON: 'application/json', JAVASCRIPT: 'application/javascript' },
+      createTextOutput: (text) => { const o = { text, mime: null, setMimeType(m) { o.mime = m; return o; }, getContent: () => text }; state.lastText = o; return o; },
+    },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => state.props[k] || null }) },
     HtmlService: {
       XFrameOptionsMode: { ALLOWALL: 'ALLOWALL' },

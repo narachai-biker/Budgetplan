@@ -163,3 +163,26 @@ test('works when Code.gs is loaded before Logic.gs (Apps Script editor order)', 
   assert.equal(ctx.getPageData().today, '2026-11-30');
   assert.equal(ctx.adminSave('ประกาศ', newAnn).ok, true);
 });
+
+test('doGet format=json returns page data as JSON (for pages pasted into Google Sites)', () => {
+  const { ctx } = setup('');
+  const out = ctx.doGet({ parameter: { format: 'json' } });
+  assert.equal(out.mime, 'application/json');
+  const d = JSON.parse(out.getContent());
+  assert.deepEqual(d.announcements.map(a => a.id), ['a2']);
+  assert.equal(d.settings.groupName, 'กลุ่มบริหารงบประมาณและแผนงาน');
+});
+
+test('doGet format=json never exposes admin data even for admins', () => {
+  const { ctx } = setup('boss@smschool.ac.th');
+  const d = JSON.parse(ctx.doGet({ parameter: { format: 'json', page: 'admin' } }).getContent());
+  assert.equal(d.email, undefined);
+  assert.ok(Array.isArray(d.upcoming));
+});
+
+test('doGet format=json reports errors as JSON instead of an HTML error page', () => {
+  const { ctx, tabs } = setup('');
+  delete tabs['ประกาศ'];
+  const d = JSON.parse(ctx.doGet({ parameter: { format: 'json' } }).getContent());
+  assert.match(d.error, /ประกาศ/);
+});
