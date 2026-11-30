@@ -1,0 +1,234 @@
+<script>
+(function () {
+  'use strict';
+  var UNITS = ['แผนงาน', 'การเงิน', 'พัสดุ', 'ทั่วไป'];
+  var TYPES = ['กำหนดส่ง', 'การใช้เงิน', 'กิจกรรม'];
+  var PAGES = ['แผนงาน', 'การเงิน'];
+
+  // Field specs per tab: [key, label, kind, options]
+  var TABS = {
+    'ประกาศ': {
+      icon: '📢', key: 'announcements',
+      fields: [
+        ['title', 'หัวข้อประกาศ *', 'text', { full: true }],
+        ['detail', 'รายละเอียด', 'textarea', { full: true }],
+        ['unit', 'งาน', 'select', { options: UNITS }],
+        ['link', 'ลิงก์ (ถ้ามี)', 'url', { hint: 'ขึ้นต้นด้วย https://' }],
+        ['start', 'วันเริ่มแสดง', 'date', { hint: 'เว้นว่าง = แสดงทันที' }],
+        ['end', 'วันหมดอายุ', 'date', { hint: 'เว้นว่าง = ไม่หมดอายุ' }],
+        ['pinned', 'ปักหมุดไว้บนสุด', 'check'],
+        ['visible', 'แสดงบนเว็บ', 'check']
+      ],
+      defaults: { unit: 'ทั่วไป', visible: true, pinned: false },
+      sort: function (a, b) { return (b.pinned - a.pinned) || ((b.start || '') > (a.start || '') ? 1 : -1); },
+      sub: function (r) { return [chip(r.unit, 'u-' + r.unit), r.pinned ? chip('📌 ปักหมุด', 'pin') : null, dates(r.start, r.end, 'แสดง')]; }
+    },
+    'กำหนดการ': {
+      icon: '📅', key: 'events',
+      fields: [
+        ['title', 'ชื่อกำหนดการ *', 'text', { full: true }],
+        ['type', 'ประเภท', 'select', { options: TYPES }],
+        ['unit', 'งาน', 'select', { options: UNITS }],
+        ['start', 'วันเริ่ม *', 'date'],
+        ['end', 'วันสิ้นสุด', 'date', { hint: 'เว้นว่างถ้าเป็นวันเดียว' }],
+        ['detail', 'รายละเอียด', 'textarea', { full: true }],
+        ['link', 'ลิงก์ (ถ้ามี)', 'url', { full: true }],
+        ['visible', 'แสดงบนเว็บ', 'check']
+      ],
+      defaults: { type: 'กำหนดส่ง', unit: 'แผนงาน', visible: true },
+      sort: function (a, b) { return a.start > b.start ? 1 : -1; },
+      sub: function (r) { return [chip(r.type, 'type'), chip(r.unit, 'u-' + r.unit), dates(r.start, r.end)]; }
+    },
+    'เอกสาร': {
+      icon: '📂', key: 'documents',
+      fields: [
+        ['page', 'หน้า *', 'select', { options: PAGES }],
+        ['category', 'หมวด *', 'text', { datalist: true }],
+        ['title', 'ชื่อเอกสาร/ระบบ *', 'text', { full: true }],
+        ['description', 'คำอธิบายสั้น ๆ', 'text', { full: true }],
+        ['link', 'ลิงก์', 'url', { full: true, hint: 'ลิงก์ Google Drive / ระบบ (ขึ้นต้นด้วย https://)' }],
+        ['icon', 'ไอคอน (อีโมจิ)', 'text', { hint: 'เช่น 📝 📗 💻 🧾' }],
+        ['buttonText', 'ข้อความบนปุ่ม', 'text', { hint: 'ค่าเริ่มต้น: เปิดเอกสาร' }],
+        ['order', 'ลำดับ', 'number'],
+        ['visible', 'แสดงบนเว็บ', 'check'],
+        ['homeShortcut', 'ทางลัดหน้าแรก', 'check']
+      ],
+      defaults: { page: 'แผนงาน', visible: true, homeShortcut: false },
+      sort: function (a, b) { return a.page === b.page ? a.order - b.order : (a.page > b.page ? 1 : -1); },
+      sub: function (r) { return [chip(r.page, 'u-' + r.page), chip(r.category, 'type'), r.homeShortcut ? chip('⭐ ทางลัด', 'pin') : null, r.link ? null : chip('ยังไม่มีลิงก์', 'type')]; }
+    }
+  };
+
+  var state = { data: null, tab: 'ประกาศ', docPage: '', confirmId: null };
+  var app = document.getElementById('app');
+
+  /* ---------- helpers ---------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  }
+  function add(el, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) c.forEach(function (x) { add(el, x); });
+    else el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  function chip(text, cls) { return text ? h('span', { class: 'chip ' + cls, text: text }) : null; }
+  function fmt(iso) { return iso ? new Date(iso + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function dates(s, e, prefix) {
+    if (!s && !e) return null;
+    return h('span', { text: (prefix ? prefix + ' ' : '') + (s ? fmt(s) : 'ทันที') + (e && e !== s ? ' – ' + fmt(e) : '') });
+  }
+  function errText(err) { return String((err && err.message) || err || 'เกิดข้อผิดพลาด').replace(/^Error:\s*/, '').replace(/^Exception:\s*/, ''); }
+  function call(fn, args, ok, fail) {
+    var r = google.script.run.withSuccessHandler(ok).withFailureHandler(fail || function (e) { toast('⚠ ' + errText(e)); });
+    r[fn].apply(r, args || []);
+  }
+  function toast(msg) {
+    var t = h('div', { class: 'toast', 'data-test': 'toast', role: 'status', text: msg });
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2200);
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('bp-theme'); } catch (e) {}
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+
+  /* ---------- load ---------- */
+  function load(after) {
+    call('adminGetAll', [], function (d) { state.data = d; render(); if (after) after(); }, denied);
+  }
+  function denied(err) {
+    var msg = errText(err);
+    app.textContent = '';
+    add(app, h('main', { class: 'wrap' }, h('div', { class: 'panel err', 'data-test': 'denied' },
+      h('div', { style: 'font-size:42px', text: '🔒' }),
+      h('h2', { text: /ไม่มีสิทธิ์/.test(msg) ? 'คุณไม่มีสิทธิ์แก้ไข กรุณาติดต่อผู้ดูแลระบบ' : 'โหลดข้อมูลไม่สำเร็จ' }),
+      h('p', { style: 'color:var(--muted)', text: msg }),
+      h('p', { style: 'color:var(--muted);font-size:13.5px', text: 'ต้องเข้าสู่ระบบด้วยบัญชี @smschool.ac.th และมีอีเมลอยู่ในแท็บ "ผู้ดูแล" ของ Google Sheet' }))));
+    document.body.setAttribute('data-ready', '1');
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var d = state.data, spec = TABS[state.tab];
+    app.textContent = '';
+    var rows = (d[spec.key] || []).slice().sort(spec.sort);
+    if (state.tab === 'เอกสาร' && state.docPage) rows = rows.filter(function (r) { return r.page === state.docPage; });
+
+    add(app, [
+      h('header', { class: 'hero small' }, h('div', { class: 'hero-inner' },
+        h('h1', { text: '⚙️ จัดการเนื้อหาเว็บ' }),
+        h('p', { text: 'เข้าสู่ระบบเป็น ' + d.email }))),
+      h('main', { class: 'wrap' },
+        h('div', { class: 'atabs', role: 'tablist' }, Object.keys(TABS).map(function (t) {
+          return h('button', { class: 'atab' + (t === state.tab ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': t === state.tab ? 'true' : 'false', 'data-test': 'atab',
+            onclick: function () { state.tab = t; state.confirmId = null; render(); } }, TABS[t].icon + ' ' + t + ' (' + (d[TABS[t].key] || []).length + ')');
+        })),
+        h('div', { class: 'panel' },
+          h('div', { class: 'bar-actions' },
+            h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+              h('button', { class: 'abtn', type: 'button', 'data-test': 'add', onclick: function () { openForm(null); } }, '＋ เพิ่ม' + state.tab),
+              state.tab === 'เอกสาร' ? h('select', { class: 'filter', 'aria-label': 'กรองตามหน้า', onchange: function (e) { state.docPage = e.target.value; render(); } },
+                [h('option', { value: '', text: 'ทุกหน้า' })].concat(PAGES.map(function (p) { return h('option', { value: p, selected: p === state.docPage, text: 'หน้า' + p }); }))) : null),
+            d.sheetUrl ? h('a', { class: 'abtn ghost', href: d.sheetUrl, target: '_blank', rel: 'noopener' }, '📊 เปิด Google Sheet') : null),
+          rows.length ? rows.map(rowEl) : h('div', { class: 'empty', text: 'ยังไม่มีรายการ กด "＋ เพิ่ม" เพื่อเริ่ม' })),
+        h('p', { style: 'color:var(--muted);font-size:13px;margin-top:12px', text: 'การแก้ไขจากหน้านี้แสดงผลบนเว็บทันที · แก้ใน Google Sheet โดยตรงจะแสดงผลภายใน 5 นาที' }))
+    ]);
+    document.body.setAttribute('data-ready', '1');
+  }
+
+  function rowEl(r) {
+    var spec = TABS[state.tab];
+    var confirming = state.confirmId === r.id;
+    return h('div', { class: 'arow' + (r.visible ? '' : ' off'), 'data-test': 'row' },
+      state.tab === 'เอกสาร' ? h('span', { style: 'font-size:22px', 'aria-hidden': 'true', text: r.icon || '📄' }) : null,
+      h('div', { class: 'main' }, h('b', { text: r.title }), h('div', { class: 'sub' }, spec.sub(r))),
+      h('div', { class: 'acts' },
+        h('label', { class: 'sw', title: 'แสดงบนเว็บ' }, h('input', { type: 'checkbox', checked: !!r.visible, 'data-test': 'vis',
+          onchange: function (e) { save(Object.assign({}, r, { visible: e.target.checked }), null, function () { toast(e.target.checked ? 'แสดงแล้ว' : 'ซ่อนแล้ว'); }); } }), 'แสดง'),
+        h('button', { class: 'abtn ghost sm', type: 'button', 'data-test': 'edit', onclick: function () { openForm(r); } }, '✏️ แก้ไข'),
+        h('button', { class: 'abtn sm ' + (confirming ? 'danger' : 'ghost'), type: 'button', 'data-test': 'del',
+          onclick: function () {
+            if (!confirming) { state.confirmId = r.id; render(); return; }
+            call('adminDelete', [state.tab, r.id], function () { state.confirmId = null; load(function () { toast('ลบแล้ว'); }); });
+          } }, confirming ? 'ยืนยันลบ?' : '🗑️')));
+  }
+
+  /* ---------- form ---------- */
+  function openForm(rec) {
+    var spec = TABS[state.tab];
+    var obj = Object.assign({}, spec.defaults, rec || {});
+    if (!rec && state.tab === 'เอกสาร') {
+      if (state.docPage) obj.page = state.docPage;
+      obj.order = (state.data.documents || []).reduce(function (m, x) { return Math.max(m, x.order || 0); }, 0) + 1;
+    }
+    var errBox = h('div', { class: 'form-error', 'data-test': 'form-error', hidden: true });
+    var inputs = {};
+    var cats = {};
+    (state.data.documents || []).forEach(function (x) { cats[x.category] = 1; });
+
+    var fields = spec.fields.map(function (f) {
+      var key = f[0], label = f[1], kind = f[2], o = f[3] || {}, el, id = 'f-' + key;
+      if (kind === 'check') return null;
+      if (kind === 'select') el = h('select', { id: id }, o.options.map(function (v) { return h('option', { value: v, selected: obj[key] === v, text: v }); }));
+      else if (kind === 'textarea') { el = h('textarea', { id: id }); el.value = obj[key] || ''; }
+      else {
+        el = h('input', { id: id, type: kind, list: o.datalist ? 'dl-' + key : null, inputmode: kind === 'url' ? 'url' : null });
+        el.value = obj[key] === undefined || obj[key] === null || obj[key] === 9999 ? '' : obj[key];
+      }
+      inputs[key] = el;
+      return h('div', { class: 'field' + (o.full ? ' full' : '') }, h('label', { for: id, text: label }), el,
+        o.datalist ? h('datalist', { id: 'dl-' + key }, Object.keys(cats).map(function (c) { return h('option', { value: c }); })) : null,
+        o.hint ? h('div', { class: 'hint', text: o.hint }) : null);
+    });
+    var checks = spec.fields.filter(function (f) { return f[2] === 'check'; }).map(function (f) {
+      var el = h('input', { type: 'checkbox', id: 'f-' + f[0], checked: !!obj[f[0]] });
+      inputs[f[0]] = el;
+      return h('label', { class: 'sw', style: 'font-size:14px;color:var(--text)' }, el, f[1]);
+    });
+
+    var saveBtn = h('button', { class: 'abtn', type: 'submit', 'data-test': 'save' }, '💾 บันทึก');
+    var overlay = h('div', { class: 'overlay', onclick: function (e) { if (e.target === overlay) close(); } },
+      h('form', { class: 'modal', role: 'dialog', 'aria-modal': 'true', novalidate: true, onsubmit: function (e) {
+        e.preventDefault();
+        var out = Object.assign({}, rec || {});
+        Object.keys(inputs).forEach(function (k) {
+          var el = inputs[k];
+          out[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value.trim();
+        });
+        if (rec && rec.id) out.id = rec.id;
+        saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก…';
+        save(out, function (err) {
+          errBox.textContent = errText(err); errBox.hidden = false;
+          saveBtn.disabled = false; saveBtn.textContent = '💾 บันทึก';
+        }, function () { close(); toast('บันทึกแล้ว'); });
+      } },
+        h('h2', { text: (rec ? '✏️ แก้ไข' : '＋ เพิ่ม') + state.tab }),
+        h('div', { class: 'fgrid' }, fields, h('div', { class: 'field full checks' }, checks)),
+        errBox,
+        h('div', { class: 'foot' },
+          h('button', { class: 'abtn ghost', type: 'button', 'data-test': 'cancel', onclick: close }, 'ยกเลิก'),
+          saveBtn)));
+    function close() { overlay.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(overlay);
+    var first = overlay.querySelector('input,select,textarea');
+    if (first) first.focus();
+  }
+
+  function save(obj, onErr, onOk) {
+    call('adminSave', [state.tab, obj], function () { load(onOk); }, onErr || function (e) { toast('⚠ ' + errText(e)); load(); });
+  }
+
+  load();
+})();
+</script>
