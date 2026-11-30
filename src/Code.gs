@@ -10,13 +10,14 @@ var EDITABLE_TABS = [TABS.ann, TABS.events, TABS.docs];
 
 function doGet(e) {
   var p = (e && e.parameter && e.parameter.page) || 'home';
-  var t;
   if (p === 'admin') {
-    t = HtmlService.createTemplateFromFile('Admin');
-  } else {
-    t = HtmlService.createTemplateFromFile('Index');
-    t.page = PAGES.indexOf(p) >= 0 ? p : 'home';
+    // Admin page is opened directly (not embedded): keep default framing protection.
+    return HtmlService.createTemplateFromFile('Admin').evaluate()
+      .setTitle('ผู้ดูแล · กลุ่มบริหารงบประมาณและแผนงาน')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
+  var t = HtmlService.createTemplateFromFile('Index');
+  t.page = PAGES.indexOf(p) >= 0 ? p : 'home';
   return t.evaluate()
     .setTitle('กลุ่มบริหารงบประมาณและแผนงาน')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
@@ -92,8 +93,24 @@ function requireTab_(tab) {
   if (EDITABLE_TABS.indexOf(tab) < 0) throw new Error('ไม่รู้จักแท็บ: ' + tab);
 }
 
+function newId_() { return 'n' + Utilities.getUuid().replace(/-/g, '').slice(0, 8); }
+
+/** Give every non-blank row without an id a generated one (rows added by hand in the sheet). */
+function ensureIds_(tab) {
+  var sh = sheet_(tab);
+  var values = sh.getDataRange().getValues();
+  var header = values[0].map(function (h) { return String(h).trim(); });
+  var idCol = header.indexOf('id');
+  if (idCol < 0) return;
+  for (var r = 1; r < values.length; r++) {
+    if (!cellBlank_(values[r][idCol]) || isBlankRow_(tab, header, values[r])) continue;
+    sh.getRange(r + 1, idCol + 1, 1, 1).setValues([["'" + newId_()]]);
+  }
+}
+
 function adminGetAll() {
   requireAdmin_();
+  withLock_(function () { EDITABLE_TABS.forEach(ensureIds_); });
   return {
     email: currentEmail_(),
     sheetUrl: ss_().getUrl(),
@@ -103,13 +120,26 @@ function adminGetAll() {
   };
 }
 
-function findRow_(sh, id) {
+/** Locate a row by id, plus the first blank (checkbox-only) row for inserts. */
+function findRow_(sh, tab, id) {
   var values = sh.getDataRange().getValues();
-  var idCol = values[0].map(function (h) { return String(h).trim(); }).indexOf('id');
+  var header = values[0].map(function (h) { return String(h).trim(); });
+  var idCol = header.indexOf('id');
+  var row = -1, free = -1;
   for (var r = 1; r < values.length; r++) {
-    if (String(values[r][idCol]) === String(id)) return { row: r + 1, headers: values[0] };
+    if (row < 0 && id && String(values[r][idCol]) === String(id)) row = r + 1;
+    if (free < 0 && isBlankRow_(tab, header, values[r])) free = r + 1;
   }
-  return { row: -1, headers: values[0] };
+  return { row: row, free: free, headers: values[0], existing: row > 0 ? values[row - 1] : null };
+}
+
+/** Row for writing: text columns get a leading apostrophe so Sheets stores them literally. */
+function toSheetRow_(tab, headers, obj, existing) {
+  var cols = COLUMNS[tab];
+  return objectToRow(tab, headers, obj, existing).map(function (v, i) {
+    var spec = cols[String(headers[i]).trim()];
+    return spec && spec[1] === 'text' && typeof v === 'string' && v !== '' ? "'" + v : v;
+  });
 }
 
 function withLock_(fn) {
@@ -126,12 +156,15 @@ function adminSave(tab, obj) {
   return withLock_(function () {
     var sh = sheet_(tab);
     var rec = Object.assign({}, obj);
-    var found = rec.id ? findRow_(sh, rec.id) : findRow_(sh, '\u0000');
+    var found = findRow_(sh, tab, rec.id);
+    var width = found.headers.length;
     if (found.row > 0) {
-      sh.getRange(found.row, 1, 1, found.headers.length).setValues([objectToRow(tab, found.headers, rec)]);
+      sh.getRange(found.row, 1, 1, width).setValues([toSheetRow_(tab, found.headers, rec, found.existing)]);
     } else {
-      rec.id = Utilities.getUuid().slice(0, 8);
-      sh.appendRow(objectToRow(tab, found.headers, rec));
+      rec.id = newId_();
+      var row = toSheetRow_(tab, found.headers, rec, null);
+      if (found.free > 0) sh.getRange(found.free, 1, 1, width).setValues([row]);
+      else sh.appendRow(row);
     }
     return { ok: true, id: rec.id };
   });
@@ -140,9 +173,10 @@ function adminSave(tab, obj) {
 function adminDelete(tab, id) {
   requireAdmin_();
   requireTab_(tab);
+  if (!id || !String(id).trim()) throw new Error('ลบไม่ได้: รายการนี้ไม่มี id กรุณารีเฟรชหน้าแล้วลองใหม่');
   return withLock_(function () {
     var sh = sheet_(tab);
-    var found = findRow_(sh, id);
+    var found = findRow_(sh, tab, id);
     if (found.row > 0) sh.deleteRow(found.row);
     return { ok: true };
   });

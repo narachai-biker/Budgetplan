@@ -41,7 +41,11 @@ function isDate_(v) { return Object.prototype.toString.call(v) === '[object Date
 /** Date cell or text (YYYY-MM-DD, D/M/YYYY, BE years) -> 'YYYY-MM-DD'; '' if blank; null if unparseable. */
 function toIsoDate_(v) {
   if (v === '' || v === null || v === undefined) return '';
-  if (isDate_(v)) return v.getFullYear() + '-' + pad2_(v.getMonth() + 1) + '-' + pad2_(v.getDate());
+  if (isDate_(v)) {
+    var yy = v.getFullYear();
+    if (yy >= 2400) yy -= 543; // Buddhist-era year typed into a date cell
+    return yy + '-' + pad2_(v.getMonth() + 1) + '-' + pad2_(v.getDate());
+  }
   var s = String(v).trim();
   if (!s) return '';
   var y, m, d, mt;
@@ -59,6 +63,19 @@ function toBool_(v) {
   return s === 'TRUE' || s === '✓' || s === '✔' || s === 'Y' || s === 'YES' || s === '1' || s === 'ใช่';
 }
 
+function cellBlank_(c) { return c === '' || c === null || c === undefined || (typeof c === 'string' && !c.trim()); }
+
+/** True when every non-checkbox column of the row is empty (checkbox-only rows count as blank). */
+function isBlankRow_(tabName, header, row) {
+  var cols = COLUMNS[tabName] || {};
+  for (var i = 0; i < header.length; i++) {
+    var spec = cols[String(header[i]).trim()];
+    if (spec && spec[1] === 'bool') continue;
+    if (!cellBlank_(row[i])) return false;
+  }
+  return true;
+}
+
 /** Sheet values (header row first) -> array of objects. Blank rows skipped. */
 function rowsToObjects(tabName, values) {
   var cols = COLUMNS[tabName];
@@ -68,7 +85,7 @@ function rowsToObjects(tabName, values) {
   var out = [];
   for (var r = 1; r < values.length; r++) {
     var row = values[r];
-    if (row.every(function (c) { return c === '' || c === null || c === undefined; })) continue;
+    if (isBlankRow_(tabName, header, row)) continue;
     var obj = {}, bad = false;
     header.forEach(function (h, i) {
       var spec = cols[h];
@@ -89,12 +106,12 @@ function rowsToObjects(tabName, values) {
   return out;
 }
 
-/** Object -> row array in the given sheet header order. */
-function objectToRow(tabName, headers, obj) {
+/** Object -> row array in the given sheet header order. Unknown columns keep `existing` values. */
+function objectToRow(tabName, headers, obj, existing) {
   var cols = COLUMNS[tabName];
-  return headers.map(function (h) {
+  return headers.map(function (h, i) {
     var spec = cols[String(h).trim()];
-    if (!spec) return '';
+    if (!spec) return existing && existing[i] !== undefined ? existing[i] : '';
     var v = obj[spec[0]];
     if (spec[1] === 'bool') return !!v;
     if (v === undefined || v === null) return '';

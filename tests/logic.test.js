@@ -101,3 +101,20 @@ test('empty inputs give empty outputs', () => {
   assert.deepEqual(L.docsForPage([], 'แผนงาน'), []);
   assert.deepEqual(L.homeShortcuts([]), []);
 });
+
+test('rowsToObjects skips rows that only contain FALSE checkboxes', () => {
+  const out = L.rowsToObjects('ประกาศ', [ANN_H, ['', '', '', '', '', false, '', '', false], ['a1', 't', '', 'ทั่วไป', '', false, '', '', true]]);
+  assert.deepEqual(out.map(a => a.id), ['a1']);
+});
+
+test('rowsToObjects converts Buddhist-era Date cells (year >= 2400) to AD', () => {
+  const out = L.rowsToObjects('กำหนดการ', [EV_H, ['e1', 'x', 'กิจกรรม', 'แผนงาน', new Date(2569, 11, 15), '', '', '', true]]);
+  assert.equal(out[0].start, '2026-12-15');
+});
+
+test('objectToRow keeps values of unknown (extra) columns from existing row', () => {
+  const H = ANN_H.concat(['หมายเหตุ']);
+  const row = L.objectToRow('ประกาศ', H, { id: 'a1', title: 't', visible: true }, ['a1', 'old', '', '', '', false, '', '', true, 'โน้ตของฉัน']);
+  assert.equal(row[9], 'โน้ตของฉัน');
+  assert.equal(row[1], 't');
+});

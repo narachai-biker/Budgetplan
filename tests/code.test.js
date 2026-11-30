@@ -37,7 +37,7 @@ test('adminSave appends new record with generated id and clears cache', () => {
   assert.ok(s.state.cache.pageData_v1);
   const r = ctx.adminSave('ประกาศ', newAnn);
   assert.equal(r.ok, true);
-  assert.equal(r.id, 'abcdef12');
+  assert.equal(r.id, 'nabcdef12');
   assert.equal(tabs['ประกาศ'].length, 4);
   assert.equal(tabs['ประกาศ'][3][1], 'ใหม่');
   assert.equal(s.state.cache.pageData_v1, undefined);
@@ -98,4 +98,59 @@ test('doGet routes pages and defaults to home', () => {
   assert.equal(s.state.lastTemplate.page, 'home');
   ctx.doGet({ parameter: { page: 'admin' } });
   assert.equal(s.state.lastTemplate.file, 'Admin');
+});
+
+test('adminSave writes into first blank (checkbox-only) row instead of appending after it', () => {
+  const { ctx, tabs } = setup('boss@smschool.ac.th');
+  for (let i = 0; i < 5; i++) tabs['ประกาศ'].push(['', '', '', '', '', false, '', '', false]);
+  ctx.adminSave('ประกาศ', newAnn);
+  assert.equal(tabs['ประกาศ'].length, 8);
+  assert.equal(tabs['ประกาศ'][3][1], 'ใหม่');
+});
+
+test('adminGetAll skips checkbox-only rows', () => {
+  const { P, tabs } = setup('boss@smschool.ac.th');
+  for (let i = 0; i < 5; i++) tabs['ประกาศ'].push(['', '', '', '', '', false, '', '', false]);
+  assert.equal(P.adminGetAll().announcements.length, 2);
+});
+
+test('adminGetAll assigns ids to rows that have none', () => {
+  const { P, tabs } = setup('boss@smschool.ac.th');
+  tabs['เอกสาร'].push(['', 'แผนงาน', 'หมวด', 'ไม่มี id', '', '', '', '', 3, true, false]);
+  const d = P.adminGetAll();
+  const doc = d.documents.find(x => x.title === 'ไม่มี id');
+  assert.ok(doc.id && doc.id.length > 1);
+  assert.equal(tabs['เอกสาร'][3][0], doc.id);
+});
+
+test('adminDelete refuses an empty id', () => {
+  const { ctx, tabs } = setup('boss@smschool.ac.th');
+  tabs['เอกสาร'].push(['', 'แผนงาน', 'หมวด', 'x', '', '', '', '', 3, true, false]);
+  assert.throws(() => ctx.adminDelete('เอกสาร', ''), /id/);
+  assert.equal(tabs['เอกสาร'].length, 4);
+});
+
+test('adminSave preserves extra sheet columns on update', () => {
+  const { ctx, tabs } = setup('boss@smschool.ac.th');
+  tabs['ประกาศ'][0].push('หมายเหตุ'); tabs['ประกาศ'][1].push('n1'); tabs['ประกาศ'][2].push('โน้ต');
+  ctx.adminSave('ประกาศ', Object.assign({}, newAnn, { id: 'a2', title: 'แก้' }));
+  assert.equal(tabs['ประกาศ'][2][9], 'โน้ต');
+});
+
+test('adminSave writes text cells as literal text (apostrophe) so =, +, dates are not parsed', () => {
+  const { ctx, tabs, s } = setup('boss@smschool.ac.th');
+  ctx.adminSave('ประกาศ', Object.assign({}, newAnn, { detail: '=1+1' }));
+  const row = s.state.lastWrite;
+  assert.equal(tabs['ประกาศ'][3][2], '=1+1');
+  assert.equal(row[2], "'=1+1");
+  assert.equal(row[0], "'nabcdef12");
+  assert.equal(row[5], false);
+});
+
+test('admin page is not frameable by other sites (no ALLOWALL)', () => {
+  const { ctx, s } = setup('');
+  ctx.doGet({ parameter: { page: 'admin' } });
+  assert.equal(s.state.xframe, undefined);
+  ctx.doGet({ parameter: { page: 'home' } });
+  assert.equal(s.state.xframe, 'ALLOWALL');
 });
