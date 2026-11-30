@@ -1,0 +1,335 @@
+<script>
+(function () {
+  'use strict';
+  var PAGE = document.body.getAttribute('data-page') || 'home';
+  var PAGE_UNIT = { plan: 'แผนงาน', finance: 'การเงิน' };
+  var PAGE_META = {
+    home: { icon: '🏛️' },
+    plan: { icon: '📊', title: 'งานแผนงาน', sub: 'แผนปฏิบัติการ แบบฟอร์ม งป. สรุปโครงการ และระบบออนไลน์' },
+    finance: { icon: '💰', title: 'งานการเงินและบัญชี', sub: 'เอกสารการเงิน การเบิกจ่าย สวัสดิการ และหลักฐานการจ่ายเงิน' }
+  };
+  var CARD_COLORS = ['#2563eb', '#ea580c', '#16a34a', '#7c3aed', '#0d9488', '#db2777'];
+  var UNIT_VAR = { 'แผนงาน': 'var(--u-plan)', 'การเงิน': 'var(--u-fin)', 'พัสดุ': 'var(--u-sup)', 'ทั่วไป': 'var(--u-gen)' };
+  var WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+
+  /* ---------- helpers ---------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'style') el.setAttribute('style', v);
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) append(el, arguments[i]);
+    return el;
+  }
+  function append(el, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) c.forEach(function (x) { append(el, x); });
+    else el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+  function ext(href, attrs, kids) {
+    return h('a', Object.assign({ href: href, target: '_blank', rel: 'noopener noreferrer' }, attrs), kids);
+  }
+  function toDate(iso) { return new Date(iso + 'T00:00:00'); }
+  function fmt(iso, opt) { return iso ? toDate(iso).toLocaleDateString('th-TH', opt || { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function unitChip(u) { return u ? h('span', { class: 'chip u-' + u, text: u }) : null; }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[\s.\-_/]+/g, ''); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function emptyBox(text) { return h('div', { class: 'empty', 'data-test': 'empty', text: text }); }
+
+  /* ---------- theme ---------- */
+  var savedTheme = store('bp-theme');
+  if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+  function toggleTheme() {
+    var cur = document.documentElement.getAttribute('data-theme') ||
+      (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    store('bp-theme', next);
+  }
+
+  /* ---------- hero ---------- */
+  function hero(d, stats) {
+    var s = d.settings || {};
+    var meta = PAGE_META[PAGE];
+    var title = PAGE === 'home' ? (s.groupName || 'กลุ่มบริหารงบประมาณและแผนงาน') : meta.title;
+    var sub = PAGE === 'home' ? (s.subtitle || s.schoolName || '') : meta.sub;
+    var nav = [
+      { key: 'home', label: '🏠 หน้าแรก', url: s.urlHome },
+      { key: 'plan', label: '📊 แผนงาน', url: s.urlPlan },
+      { key: 'finance', label: '💰 การเงินและบัญชี', url: s.urlFinance },
+      { key: 'supply', label: '📦 พัสดุและสินทรัพย์', url: s.urlSupply }
+    ].filter(function (n) { return safeUrl(n.url) && !(PAGE === 'home' && n.key === 'home'); });
+    return [
+      h('header', { class: 'hero' },
+        h('span', { class: 'bubble', style: 'width:220px;height:220px;left:-60px;top:-50px' }),
+        h('span', { class: 'bubble', style: 'width:140px;height:140px;right:6%;top:40px' }),
+        h('button', { class: 'theme-btn', type: 'button', onclick: toggleTheme, 'aria-label': 'สลับโหมดสี' }, '🌓 โหมดสี'),
+        h('div', { class: 'hero-inner' },
+          h('div', { class: 'hero-icon', 'aria-hidden': 'true', text: meta.icon }),
+          h('h1', { text: title }),
+          h('p', { text: sub }),
+          PAGE !== 'home' && s.schoolName ? h('p', { style: 'font-size:14px;opacity:.8', text: s.groupName + ' · ' + s.schoolName }) : null,
+          nav.length ? h('nav', { class: 'pills', 'aria-label': 'เมนูงาน' }, nav.map(function (n) {
+            return h('a', { class: 'pill' + (n.key === PAGE ? ' current' : ''), href: safeUrl(n.url), target: '_top', text: n.label });
+          })) : null)),
+      h('div', { class: 'wrap' }, h('div', { class: 'stats' }, stats.map(function (st) {
+        return h('div', { class: 'stat' }, h('div', { class: 'ic', 'aria-hidden': 'true', text: st[0] }), h('b', { text: st[1] }), h('span', { text: st[2] }));
+      })))
+    ];
+  }
+
+  function footer(d) {
+    var s = d.settings || {};
+    return h('footer', { class: 'footer' },
+      h('b', { text: s.groupName || 'กลุ่มบริหารงบประมาณและแผนงาน' }), h('br'),
+      s.schoolName || '', h('br'), '© ' + (new Date().getFullYear() + 543));
+  }
+
+  /* ---------- home ---------- */
+  function shortcutsSection(d) {
+    var list = homeShortcutsOf(d.documents);
+    if (!list.length) return null;
+    return h('section', { class: 'section' },
+      h('div', { class: 'sec-head' }, h('h2', { text: '⭐ ทางลัดยอดนิยม' })),
+      h('div', { class: 'shortcuts' }, list.map(function (doc) {
+        var url = safeUrl(doc.link);
+        var inner = [h('span', { class: 'ic', 'aria-hidden': 'true', text: doc.icon || '📄' }),
+          h('span', null, h('b', { text: doc.title }), h('small', { text: doc.description || doc.category }))];
+        return url ? ext(url, { class: 'shortcut', 'data-test': 'shortcut' }, inner)
+          : h('div', { class: 'shortcut', 'data-test': 'shortcut', 'aria-disabled': 'true' }, inner);
+      })));
+  }
+  function homeShortcutsOf(docs) {
+    return (docs || []).filter(function (x) { return x.homeShortcut; }).sort(function (a, b) { return a.order - b.order; });
+  }
+
+  function annItem(a) {
+    var url = safeUrl(a.link);
+    return h('article', { class: 'ann', 'data-test': 'ann' },
+      h('span', { class: 'bar', style: 'background:' + (UNIT_VAR[a.unit] || 'var(--primary)') }),
+      h('div', { style: 'min-width:0' },
+        h('div', { class: 'meta' }, a.pinned ? h('span', { class: 'chip pin', text: '📌 ปักหมุด' }) : null, unitChip(a.unit),
+          a.start ? h('span', { text: 'ประกาศ ' + fmt(a.start) }) : null,
+          a.end ? h('span', { text: '· ถึง ' + fmt(a.end) }) : null),
+        h('h3', { text: a.title }),
+        a.detail ? h('p', { text: a.detail }) : null,
+        url ? ext(url, { class: 'linkbtn' }, 'เปิดเอกสาร/ลิงก์ →') : null));
+  }
+
+  function announcementsSection(d) {
+    var list = d.announcements || [];
+    var LIMIT = 5;
+    var box = h('div', { class: 'panel' });
+    if (!list.length) box.appendChild(emptyBox('ยังไม่มีประกาศในขณะนี้'));
+    list.forEach(function (a, i) { var el = annItem(a); if (i >= LIMIT) el.hidden = true; box.appendChild(el); });
+    if (list.length > LIMIT) {
+      box.appendChild(h('button', { class: 'more', type: 'button', 'data-test': 'ann-more', onclick: function (e) {
+        Array.prototype.forEach.call(box.querySelectorAll('.ann'), function (x) { x.hidden = false; });
+        e.currentTarget.remove();
+      } }, 'ดูประกาศทั้งหมด (' + list.length + ')'));
+    }
+    return h('section', { class: 'section' },
+      h('div', { class: 'sec-head' }, h('h2', { text: '📢 ประกาศ / ประชาสัมพันธ์' })), box);
+  }
+
+  function countdownText(e, today) {
+    if (e.start < today) return 'กำลังดำเนินการ';
+    if (e.days === 0) return 'วันนี้';
+    if (e.days === 1) return 'พรุ่งนี้';
+    return 'อีก ' + e.days + ' วัน';
+  }
+
+  function upcomingSection(d) {
+    var list = d.upcoming || [];
+    var box = h('div', { class: 'panel' });
+    if (!list.length) box.appendChild(emptyBox('ยังไม่มีกำหนดการที่ใกล้ถึง'));
+    list.forEach(function (e) {
+      var dt = toDate(e.start);
+      var url = safeUrl(e.link);
+      var title = url ? ext(url, null, e.title) : e.title;
+      box.appendChild(h('div', { class: 'up', 'data-test': 'upcoming', 'data-urgency': e.start < d.today ? 'soon' : e.urgency },
+        h('div', { class: 'datebox' }, h('b', { text: dt.getDate() }), h('span', { text: dt.toLocaleDateString('th-TH', { month: 'short' }) })),
+        h('div', { class: 'body' }, h('b', null, title),
+          h('div', { class: 'meta', style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:3px' },
+            e.type ? h('span', { class: 'chip type', text: e.type }) : null, unitChip(e.unit),
+            e.end && e.end !== e.start ? h('span', { style: 'font-size:12.5px;color:var(--muted)', text: 'ถึง ' + fmt(e.end) }) : null)),
+        h('span', { class: 'count', text: countdownText(e, d.today) })));
+    });
+    return h('section', null, h('div', { class: 'sec-head' }, h('h2', { text: '⏰ กำหนดการใกล้ถึง' })), box);
+  }
+
+  function eventsOn(events, iso) {
+    return events.filter(function (e) { return e.start <= iso && (e.end || e.start) >= iso; });
+  }
+  function isoOf(y, m, day) { return y + '-' + (m < 9 ? '0' : '') + (m + 1) + '-' + (day < 10 ? '0' : '') + day; }
+
+  function calendarSection(d) {
+    var events = d.events || [];
+    var t = toDate(d.today);
+    var state = { y: t.getFullYear(), m: t.getMonth(), sel: d.today };
+    var box = h('div', { class: 'panel' });
+    function draw() {
+      box.textContent = '';
+      var first = new Date(state.y, state.m, 1);
+      var nDays = new Date(state.y, state.m + 1, 0).getDate();
+      box.appendChild(h('div', { class: 'cal-head' },
+        h('button', { class: 'cal-nav', type: 'button', 'data-test': 'cal-prev', 'aria-label': 'เดือนก่อนหน้า', onclick: function () { move(-1); } }, '‹'),
+        h('b', { text: first.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }) }),
+        h('button', { class: 'cal-nav', type: 'button', 'data-test': 'cal-next', 'aria-label': 'เดือนถัดไป', onclick: function () { move(1); } }, '›')));
+      var grid = h('div', { class: 'cal-grid' });
+      WEEKDAYS.forEach(function (w) { grid.appendChild(h('div', { class: 'cal-wd', text: w })); });
+      for (var i = 0; i < first.getDay(); i++) grid.appendChild(h('div', { class: 'cal-day out', 'aria-hidden': 'true' }));
+      for (var day = 1; day <= nDays; day++) {
+        var iso = isoOf(state.y, state.m, day);
+        var evs = eventsOn(events, iso);
+        var units = [];
+        evs.forEach(function (e) { if (units.indexOf(e.unit) < 0) units.push(e.unit); });
+        grid.appendChild(h('button', {
+          type: 'button', 'data-test': 'cal-day', 'data-date': iso,
+          'aria-label': fmt(iso, { day: 'numeric', month: 'long' }) + (evs.length ? ' มี ' + evs.length + ' กำหนดการ' : ''),
+          class: 'cal-day' + (iso === d.today ? ' today' : '') + (iso === state.sel ? ' sel' : '') + (evs.length ? ' has-events' : ''),
+          onclick: (function (x) { return function () { state.sel = x; draw(); }; })(iso)
+        }, h('span', { text: day }), h('span', { class: 'dots' }, units.slice(0, 4).map(function (u) {
+          return h('span', { class: 'dot', style: 'background:' + (UNIT_VAR[u] || 'var(--primary)') });
+        }))));
+      }
+      box.appendChild(grid);
+      box.appendChild(h('div', { class: 'legend' }, Object.keys(UNIT_VAR).map(function (u) {
+        return h('span', null, h('i', { style: 'background:' + UNIT_VAR[u] }), u);
+      })));
+      var dayEvs = eventsOn(events, state.sel);
+      box.appendChild(h('div', { class: 'day-list' },
+        h('h4', { text: '📌 ' + fmt(state.sel, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }),
+        dayEvs.length ? dayEvs.map(function (e) {
+          var url = safeUrl(e.link);
+          return h('div', { class: 'day-event', 'data-test': 'day-event' }, unitChip(e.unit), url ? ext(url, null, e.title) : h('span', { text: e.title }));
+        }) : h('div', { style: 'color:var(--muted);font-size:14px', text: 'ไม่มีกำหนดการในวันนี้' })));
+    }
+    function move(n) {
+      state.m += n;
+      if (state.m < 0) { state.m = 11; state.y--; }
+      if (state.m > 11) { state.m = 0; state.y++; }
+      draw();
+    }
+    draw();
+    return h('section', null, h('div', { class: 'sec-head' }, h('h2', { text: '📅 ปฏิทินการดำเนินงาน' })), box);
+  }
+
+  function renderHome(d) {
+    var in30 = (d.events || []).filter(function (e) { return (e.end || e.start) >= d.today && e.start <= addDays(d.today, 30); }).length;
+    return [].concat(
+      hero(d, [['📢', (d.announcements || []).length, 'ประกาศล่าสุด'], ['⏰', in30, 'กำหนดการใน 30 วัน'], ['📂', (d.documents || []).length, 'เอกสารและระบบ']]),
+      h('main', { class: 'wrap' }, shortcutsSection(d), announcementsSection(d),
+        h('div', { class: 'section two-col' }, upcomingSection(d), calendarSection(d))),
+      footer(d));
+  }
+  function addDays(iso, n) { var x = toDate(iso); x.setDate(x.getDate() + n); return isoOf(x.getFullYear(), x.getMonth(), x.getDate()); }
+
+  /* ---------- plan / finance ---------- */
+  function groupDocs(docs, unit) {
+    var groups = {}, mins = {}, names = [];
+    docs.forEach(function (x) {
+      if (x.page !== unit) return;
+      var c = x.category || 'อื่น ๆ';
+      if (!groups[c]) { groups[c] = []; mins[c] = x.order; names.push(c); }
+      groups[c].push(x); if (x.order < mins[c]) mins[c] = x.order;
+    });
+    names.sort(function (a, b) { return mins[a] - mins[b]; });
+    return names.map(function (c) { return { category: c, items: groups[c].sort(function (a, b) { return a.order - b.order; }) }; });
+  }
+
+  function docCard(doc, color) {
+    var url = safeUrl(doc.link);
+    var label = doc.buttonText || 'เปิดเอกสาร';
+    var card = h('article', { class: 'card', 'data-test': 'doc', style: '--c:' + color },
+      h('div', { class: 'ic', 'aria-hidden': 'true', text: doc.icon || '📄' }),
+      h('h3', { text: doc.title }),
+      h('p', { text: doc.description || '' }),
+      url ? ext(url, { class: 'btn' }, label + ' →') : h('span', { class: 'btn', 'aria-disabled': 'true', text: 'ยังไม่มีลิงก์' }));
+    card._search = norm([doc.title, doc.description, doc.category].join(' '));
+    card._cat = doc.category || 'อื่น ๆ';
+    return card;
+  }
+
+  function renderDocs(d) {
+    var unit = PAGE_UNIT[PAGE];
+    var groups = groupDocs(d.documents || [], unit);
+    var total = groups.reduce(function (n, g) { return n + g.items.length; }, 0);
+    var online = groups.reduce(function (n, g) { return n + g.items.filter(function (x) { return /script\.google|vercel|forms/.test(x.link || ''); }).length; }, 0);
+    var anns = (d.announcements || []).filter(function (a) { return a.unit === unit; });
+    var state = { q: '', cat: '' };
+    var sections = [], chips = [];
+    var noRes = h('div', { class: 'empty', 'data-test': 'no-results', hidden: true, text: 'ไม่พบเอกสารที่ค้นหา ลองพิมพ์คำอื่น หรือเลือก "ทั้งหมด"' });
+
+    function apply() {
+      var q = norm(state.q), shown = 0;
+      sections.forEach(function (sec) {
+        var n = 0;
+        sec.cards.forEach(function (c) {
+          var ok = (!state.cat || c._cat === state.cat) && (!q || c._search.indexOf(q) >= 0);
+          c.hidden = !ok; if (ok) n++;
+        });
+        sec.el.hidden = n === 0; shown += n;
+      });
+      chips.forEach(function (c) { c.classList.toggle('on', c._cat === state.cat); });
+      noRes.hidden = shown > 0 || total === 0;
+    }
+
+    var colorIdx = 0;
+    groups.forEach(function (g) {
+      var cards = g.items.map(function (doc) { return docCard(doc, CARD_COLORS[colorIdx++ % CARD_COLORS.length]); });
+      var el = h('section', { class: 'section cat' },
+        h('div', { class: 'sec-head' }, h('h2', null, g.category, h('span', { class: 'n', text: '(' + g.items.length + ')' }))),
+        h('div', { class: 'grid' }, cards));
+      sections.push({ el: el, cards: cards });
+    });
+    chips = [''].concat(groups.map(function (g) { return g.category; })).map(function (c) {
+      var b = h('button', { class: 'fchip', type: 'button', 'data-test': 'chip', text: c || 'ทั้งหมด', onclick: function () { state.cat = c; apply(); } });
+      b._cat = c; return b;
+    });
+
+    var main = h('main', { class: 'wrap' },
+      anns.length ? h('section', { class: 'section', 'aria-label': 'ประกาศ' }, anns.map(function (a) {
+        var url = safeUrl(a.link);
+        return h('div', { class: 'unit-ann', 'data-test': 'unit-ann' }, h('span', { 'aria-hidden': 'true', text: a.pinned ? '📌' : '📢' }),
+          h('div', null, h('b', { text: a.title }), a.detail ? h('div', { style: 'color:var(--muted)', text: a.detail }) : null,
+            url ? ext(url, null, 'เปิดลิงก์ →') : null));
+      })) : null,
+      total ? h('div', { class: 'toolbar section' },
+        h('label', { class: 'search' }, h('span', { style: 'position:absolute;left:-9999px', text: 'ค้นหาเอกสาร' }),
+          h('input', { id: 'search', type: 'search', placeholder: 'ค้นหาเอกสาร เช่น งป.1, เดินทาง, สวัสดิการ', autocomplete: 'off',
+            oninput: function (e) { state.q = e.target.value; apply(); } })),
+        h('div', { class: 'chips', role: 'group', 'aria-label': 'กรองตามหมวด' }, chips)) : emptyBox('ยังไม่มีเอกสารในหน้านี้'),
+      sections.map(function (s) { return s.el; }), noRes);
+    apply();
+    return [].concat(hero(d, [['📂', total, 'เอกสารทั้งหมด'], ['🗂️', groups.length, 'หมวดหมู่'], ['💻', online, 'ระบบออนไลน์']]), main, footer(d));
+  }
+
+  /* ---------- boot ---------- */
+  var app = document.getElementById('app');
+  function done() { document.body.setAttribute('data-ready', '1'); }
+  function render(d) {
+    app.textContent = '';
+    append(app, PAGE === 'home' ? renderHome(d) : renderDocs(d));
+    done();
+  }
+  function fail(err) {
+    app.textContent = '';
+    append(app, h('div', { class: 'wrap' }, h('div', { class: 'panel err' },
+      h('div', { style: 'font-size:40px', text: '⚠️' }),
+      h('h2', { text: 'โหลดข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้า' }),
+      h('p', { style: 'color:var(--muted)', text: 'หากยังพบปัญหา โปรดแจ้งผู้ดูแลระบบ' }),
+      h('button', { class: 'more', type: 'button', onclick: function () { location.reload(); } }, '🔄 ลองใหม่'))));
+    if (window.console) console.warn(err && err.message);
+    done();
+  }
+  google.script.run.withSuccessHandler(render).withFailureHandler(fail).getPageData();
+})();
+</script>
