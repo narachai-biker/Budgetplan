@@ -232,6 +232,7 @@ main .skeleton{background:linear-gradient(90deg,var(--border),var(--surface),var
   var PAGE = document.body.getAttribute('data-page') || 'home';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LOGO = 'https://lh3.googleusercontent.com/d/1OHEaQuWzVyDpwGqWzLGuGH4h1qGS6MfX';
+  var INFO_SYSTEM = 'https://script.google.com/a/macros/smschool.ac.th/s/AKfycbyT5ZJgkj0MAjpth-peLmKZtcX24NW3tOxsMJpQLn2-Y3xguEy-egqnVEbZd7o9z9xT/exec';
   var PAGE_UNIT = { plan: 'แผนงาน', finance: 'การเงิน' };
   var PAGE_META = {
     home: { icon: '🏛️', floats: ['📢', '📅', '📊', '💰'],
@@ -463,6 +464,20 @@ main .skeleton{background:linear-gradient(90deg,var(--border),var(--surface),var
     return h('div', null, secTitle('📅 ปฏิทินการดำเนินงาน', 'คลิกวันที่เพื่อดูรายละเอียด'), box);
   }
 
+  // Existing planning info system (another developer's app), shown as-is at the bottom of the home page.
+  // Settings key infoSystemUrl overrides the URL; '-' hides the section.
+  function infoSystemSection(d) {
+    var raw = (d.settings || {}).infoSystemUrl;
+    if (String(raw || '').trim() === '-') return null;
+    var url = safeUrl(raw) || INFO_SYSTEM;
+    return h('section', { class: 'section' },
+      secTitle('🖥️ ระบบสารสนเทศงานแผนงานและงบประมาณ', 'ตรวจสอบงบ / ประวัติการเบิก · ขอเลขที่ งป.1 ออนไลน์ · ส่งสรุปผลโครงการ'),
+      h('div', { class: 'panel rv', style: 'padding:10px' },
+        h('iframe', { src: url, 'data-test': 'info-system', title: 'ระบบสารสนเทศงานแผนงานและงบประมาณ', loading: 'lazy',
+          allow: 'camera; microphone; geolocation', style: 'display:block;width:100%;height:950px;border:0;border-radius:14px' }),
+        h('div', { style: 'text-align:right;padding:8px 6px 2px' }, ext(url, { class: 'linkbtn' }, 'เปิดในหน้าต่างใหม่ ↗'))));
+  }
+
   function addDays(iso, n) { var x = toDate(iso); x.setDate(x.getDate() + n); return isoOf(x.getFullYear(), x.getMonth(), x.getDate()); }
 
   function renderHome(d) {
@@ -470,7 +485,8 @@ main .skeleton{background:linear-gradient(90deg,var(--border),var(--surface),var
     return [].concat(
       hero(d, [['📢', (d.announcements || []).length, 'ประกาศล่าสุด'], ['⏰', in30, 'กำหนดการใน 30 วัน'], ['📂', (d.documents || []).length, 'เอกสารและระบบ']]),
       h('main', { class: 'wrap' }, shortcutsSection(d), announcementsSection(d),
-        h('section', { class: 'section two-col' }, upcomingSection(d), calendarSection(d))),
+        h('section', { class: 'section two-col' }, upcomingSection(d), calendarSection(d)),
+        infoSystemSection(d)),
       footer(d));
   }
 

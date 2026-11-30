@@ -78,6 +78,8 @@ const visible = (page, sel) => page.$$eval(sel, els => els.filter(e => e.offsetP
   { const { page, errors } = await open(b, 'embed-home');
     check('embed home: 4 shortcut cards via JSON API', await visible(page, '[data-test=shortcut]') === 4);
     check('embed home: school logo in hero', await page.$$eval('.badge-logo img', i => i.length) === 1);
+    const info = await page.$$eval('iframe[data-test=info-system]', f => f.map(x => x.src));
+    check('embed home: existing info system embedded at bottom', info.length === 1 && info[0].includes('AKfycbyT5ZJgkj0MAjpth'), info.join('|'));
     check('embed home: no console errors', errors.length === 0, errors.join('|'));
     await page.close(); }
   { const { page } = await open(b, 'embed-plan');

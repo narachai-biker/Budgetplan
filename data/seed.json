@@ -1,48 +1,348 @@
 {
-  "settings": [
-    ["groupName", "กลุ่มบริหารงบประมาณและแผนงาน", "ชื่อกลุ่มงาน (หัวเว็บ)"],
-    ["schoolName", "โรงเรียนบางปลาม้า “สูงสุมารผดุงวิทย์”", "ชื่อโรงเรียน"],
-    ["subtitle", "ประกาศ กำหนดการ เอกสาร และระบบงานสำหรับครู ในที่เดียว", "ข้อความใต้หัวข้อหน้าแรก"],
-    ["urlHome", "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/หนาแรก", "ลิงก์หน้าแรกบน Google Sites"],
-    ["urlPlan", "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/แผนงาน", "ลิงก์หน้าแผนงาน"],
-    ["urlFinance", "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/การเงนและบญช", "ลิงก์หน้าการเงินและบัญชี"],
-    ["urlSupply", "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/งานพสดและสนทรพย", "ลิงก์หน้างานพัสดุและสินทรัพย์"]
+ "settings": [
+  [
+   "groupName",
+   "กลุ่มบริหารงบประมาณและแผนงาน",
+   "ชื่อกลุ่มงาน (หัวเว็บ)"
   ],
-  "documents": [
-    ["แผนงาน","แผนพัฒนาและแผนปฏิบัติการ","แผนพัฒนาคุณภาพการศึกษา","ดาวน์โหลดแผนพัฒนาคุณภาพการศึกษาของโรงเรียน","📘","https://drive.google.com/drive/folders/1Zp43Q1JAwZLRcazOHRJ1ZxIsaWVj3N6p","ดาวน์โหลด",false],
-    ["แผนงาน","แผนพัฒนาและแผนปฏิบัติการ","แผนปฏิบัติการประจำปีงบประมาณ 2568","⚠ ตรวจลิงก์: เว็บเดิมชี้โฟลเดอร์เดียวกับปี 2570","📗","https://drive.google.com/drive/folders/1Hgji-J0BnPkWsbi3WFqsjs8MskCPuwHu","ดาวน์โหลด",false],
-    ["แผนงาน","แผนพัฒนาและแผนปฏิบัติการ","แผนปฏิบัติการประจำปีงบประมาณ 2569","ดาวน์โหลดแผนปฏิบัติการประจำปีงบประมาณ 2569","📗","https://drive.google.com/drive/folders/1gM_LYPh5gFHGRJuIj2jSAQPyWlGMs6nj","ดาวน์โหลด",true],
-    ["แผนงาน","แผนพัฒนาและแผนปฏิบัติการ","แผนปฏิบัติการประจำปีงบประมาณ 2570","ดาวน์โหลดแผนปฏิบัติการประจำปีงบประมาณ 2570","📗","https://drive.google.com/drive/folders/1Hgji-J0BnPkWsbi3WFqsjs8MskCPuwHu","ดาวน์โหลด",true],
-    ["แผนงาน","แบบฟอร์ม งป.","แบบ งป.1","แบบขออนุมัติใช้เงินตามแผนปฏิบัติการ","📝","https://drive.google.com/drive/folders/16RAiEqiJymhlSUP_7NLb_iLjzBIx9YT_","ดาวน์โหลดแบบฟอร์ม",true],
-    ["แผนงาน","แบบฟอร์ม งป.","แบบ งป.2","แบบขออนุมัติใช้เงินงบกลาง","📝","https://drive.google.com/drive/folders/119Q-OVZ7oAGtaMAnWmF1-FY_Fy-DEWV9","ดาวน์โหลดแบบฟอร์ม",false],
-    ["แผนงาน","แบบฟอร์ม งป.","แบบ งป.3","แบบขอเปลี่ยนแปลงรายละเอียดในโครงการ","📝","https://drive.google.com/drive/folders/1n9nYzCsAlIOQwX3YV36m0Gz6wo4hFGRZ","ดาวน์โหลดแบบฟอร์ม",false],
-    ["แผนงาน","แบบฟอร์ม งป.","แบบ งป.4","แบบขอยกเลิกโครงการ","📝","https://drive.google.com/drive/folders/1MLfysJ1Xsw1jydU7IxzPNhNm03VlkVF6","ดาวน์โหลดแบบฟอร์ม",false],
-    ["แผนงาน","สรุปโครงการ","แบบฟอร์มเล่มสรุปโครงการ","แบบฟอร์มสำหรับจัดทำเล่มสรุปโครงการ","📑","https://drive.google.com/drive/folders/156hYnN4HbAOHPA2btn1sLQYcP1HsfFgy","ดาวน์โหลดแบบฟอร์ม",false],
-    ["แผนงาน","สรุปโครงการ","ไฟล์สรุปโครงการ ปีการศึกษา 2565–2567","รวมไฟล์สรุปโครงการย้อนหลัง","🗂️","https://drive.google.com/drive/u/1/folders/1rYsNuaBlFUI4O1LsIAq-k41cc6n3Q0hk","เปิดโฟลเดอร์",false],
-    ["แผนงาน","สรุปโครงการ","ไฟล์สรุปโครงการ ปีการศึกษา 2568","รวมไฟล์สรุปโครงการปีการศึกษา 2568","🗂️","https://drive.google.com/drive/u/1/folders/1EXY9JAMSF6M64KmeNlfm1MeEtPxkhJaM","เปิดโฟลเดอร์",false],
-    ["แผนงาน","สรุปโครงการ","ส่งสรุปโครงการแนวนอน ปีการศึกษา 2569 เทอม 1","โฟลเดอร์ส่งไฟล์สรุปโครงการแนวนอน","📤","https://drive.google.com/drive/folders/1xcmLwjCnldj58h_ei8g-fENVcC5UxTTh","ส่งไฟล์",false],
-    ["แผนงาน","คู่มือ","คู่มือปฏิบัติงานแผนงาน","ขั้นตอนและแนวปฏิบัติของงานแผนงาน","📖","https://drive.google.com/file/d/1VJH37smuF48PMrQaCUBFZL85YWHqP4sM/view","อ่านคู่มือ",false],
-    ["แผนงาน","ระบบออนไลน์","ส่งโครงการใหม่ ปีงบประมาณ 2570","โฟลเดอร์ส่งโครงการใหม่สำหรับปีงบประมาณ 2570","📤","https://drive.google.com/drive/folders/14UE4whMk4jp4JT9GWB5uZrb9uPwkDYng","ส่งโครงการ",false],
-    ["แผนงาน","ระบบออนไลน์","ระบบจัดสรรงบประมาณ","ระบบจัดสรรงบประมาณของกลุ่มงาน","💻","https://plan-delta-one.vercel.app/","เข้าสู่ระบบ",false],
-    ["แผนงาน","ระบบออนไลน์","ส่งสรุปผลโครงการ ปีงบประมาณ 2569","ระบบส่งสรุปผลโครงการออนไลน์","✅","https://script.google.com/a/macros/smschool.ac.th/s/AKfycbwkJI1uWG2BhoNE1_JIOkTVd5cd3QPnQq5g5AXE6Qku7tsIh_63s2D6cqsQfNZJUX4O/exec","เข้าสู่ระบบ",true],
-    ["การเงิน","ค่าบำรุงการศึกษา","ตรวจสอบค่าบำรุงการศึกษา","ระบบตรวจสอบการชำระค่าบำรุงการศึกษา","🔎","https://script.google.com/a/macros/smschool.ac.th/s/AKfycbwe_Y1UkvUAA5P_1fOBrrsWk_16li6ajtz8AlL-ylZ37Nis18_nhPXZO7j20xdthOpDrw/exec","เข้าสู่ระบบ",false],
-    ["การเงิน","ค่าบำรุงการศึกษา","เอกสารค่าบำรุงการศึกษา","เอกสารที่เกี่ยวข้องกับค่าบำรุงการศึกษา","🏫","https://drive.google.com/drive/folders/17MEcCjQtZWe2KE7gYFPfUebqwR0plfXf","เปิดเอกสาร",false],
-    ["การเงิน","การเบิกจ่ายและเอกสาร","แนวทางการเบิกจ่าย การเดินทางไปราชการ","หลักเกณฑ์และเอกสารการเบิกค่าเดินทางไปราชการ","🚗","https://drive.google.com/drive/folders/1_W7pwC5awoaddZX1voQQULQLy7Nn6Rf4","เปิดเอกสาร",false],
-    ["การเงิน","การเบิกจ่ายและเอกสาร","การส่งใช้เงินยืม ประจำปีงบประมาณ 2569","เอกสารการส่งใช้เงินยืม","💵","https://drive.google.com/drive/folders/1WOXlF3TzixhShLtVhUhUadOBGFKyO2KZ","เปิดเอกสาร",false],
-    ["การเงิน","การเบิกจ่ายและเอกสาร","อนุมัติใช้เงิน","แบบฟอร์มขออนุมัติใช้เงิน","✅","https://drive.google.com/drive/folders/1Sgu7O0YMQ8NT8VOZK84J2W4-4u4ddPzC","เปิดเอกสาร",false],
-    ["การเงิน","การเบิกจ่ายและเอกสาร","ใบสำคัญรับเงิน","แบบฟอร์มใบสำคัญรับเงิน","🧾","https://drive.google.com/drive/folders/1qShF3lizx7evD8o8IDvDT2-QB82Apcic","เปิดเอกสาร",false],
-    ["การเงิน","การเบิกจ่ายและเอกสาร","อัตราการเบิกจ่ายค่าอาหาร อาหารว่างพร้อมเครื่องดื่ม","อัตราเบิกจ่ายค่าอาหารและอาหารว่าง","🍱","https://drive.google.com/drive/folders/13UTW_w7w7NP3e30VaBpEM4CtL5z0_ID1","เปิดเอกสาร",false],
-    ["การเงิน","การเบิกจ่ายและเอกสาร","เปลี่ยนแปลงงบดำเนินงาน","แบบฟอร์มขอเปลี่ยนแปลงงบดำเนินงาน","🔄","https://drive.google.com/drive/folders/182P0NdfnD8v9w0ba_nzF8omYwLZztPOW","เปิดเอกสาร",false],
-    ["การเงิน","การเบิกจ่ายและเอกสาร","ขอคืนเงินค่าเครื่องแบบอุปกรณ์","เอกสารขอคืนเงินค่าเครื่องแบบและอุปกรณ์","👕","https://drive.google.com/drive/folders/1ZswHnofZDJ8uYrlnVig_nBIzmMGtuD9g","เปิดเอกสาร",false],
-    ["การเงิน","สวัสดิการ","สวัสดิการค่ารักษาพยาบาล และการศึกษาบุตร","แบบฟอร์มเบิกค่ารักษาพยาบาลและค่าการศึกษาบุตร","🏥","https://drive.google.com/drive/folders/1H3oXpV3zXE5ccmJrvyEGe-uA5yZR5un8","เปิดเอกสาร",false],
-    ["การเงิน","หลักฐานการจ่ายเงิน","หลักฐานการจ่ายเงิน","หลักฐานการจ่ายเงินของโรงเรียน","📊","https://drive.google.com/drive/folders/1K6Wo18pPRlOKb7wHQbx3ghArKebMux2x","เปิดเอกสาร",false]
+  [
+   "schoolName",
+   "โรงเรียนบางปลาม้า “สูงสุมารผดุงวิทย์”",
+   "ชื่อโรงเรียน"
   ],
-  "announcements": [
-    ["ตัวอย่าง – ลบได้: ส่งแบบ งป.1 ล่วงหน้าอย่างน้อย 7 วันก่อนจัดกิจกรรม","แนบรายละเอียดโครงการให้ครบถ้วน","แผนงาน","https://drive.google.com/drive/folders/16RAiEqiJymhlSUP_7NLb_iLjzBIx9YT_",true],
-    ["ตัวอย่าง – ลบได้: ปรับปรุงหน้าเว็บกลุ่มบริหารงบประมาณและแผนงานใหม่","ค้นหาเอกสารได้จากช่องค้นหาในหน้าแผนงานและการเงิน","ทั่วไป","",false]
+  [
+   "subtitle",
+   "ประกาศ กำหนดการ เอกสาร และระบบงานสำหรับครู ในที่เดียว",
+   "ข้อความใต้หัวข้อหน้าแรก"
   ],
-  "events": [
-    ["ตัวอย่าง – ลบได้: ส่งสรุปผลโครงการ ภาคเรียนที่ 2","กำหนดส่ง","แผนงาน",14,0],
-    ["ตัวอย่าง – ลบได้: ส่งใช้เงินยืมไตรมาส 1","การใช้เงิน","การเงิน",5,0]
+  [
+   "urlHome",
+   "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/หนาแรก",
+   "ลิงก์หน้าแรกบน Google Sites"
+  ],
+  [
+   "urlPlan",
+   "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/แผนงาน",
+   "ลิงก์หน้าแผนงาน"
+  ],
+  [
+   "urlFinance",
+   "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/การเงนและบญช",
+   "ลิงก์หน้าการเงินและบัญชี"
+  ],
+  [
+   "urlSupply",
+   "https://sites.google.com/smschool.ac.th/budgetandplanninggroup/งานพสดและสนทรพย",
+   "ลิงก์หน้างานพัสดุและสินทรัพย์"
+  ],
+  [
+   "infoSystemUrl",
+   "https://script.google.com/a/macros/smschool.ac.th/s/AKfycbyT5ZJgkj0MAjpth-peLmKZtcX24NW3tOxsMJpQLn2-Y3xguEy-egqnVEbZd7o9z9xT/exec",
+   "ลิงก์ระบบสารสนเทศที่แสดงท้ายหน้าแรก (ใส่ - เพื่อซ่อน)"
   ]
+ ],
+ "documents": [
+  [
+   "แผนงาน",
+   "แผนพัฒนาและแผนปฏิบัติการ",
+   "แผนพัฒนาคุณภาพการศึกษา",
+   "ดาวน์โหลดแผนพัฒนาคุณภาพการศึกษาของโรงเรียน",
+   "📘",
+   "https://drive.google.com/drive/folders/1Zp43Q1JAwZLRcazOHRJ1ZxIsaWVj3N6p",
+   "ดาวน์โหลด",
+   false
+  ],
+  [
+   "แผนงาน",
+   "แผนพัฒนาและแผนปฏิบัติการ",
+   "แผนปฏิบัติการประจำปีงบประมาณ 2568",
+   "⚠ ตรวจลิงก์: เว็บเดิมชี้โฟลเดอร์เดียวกับปี 2570",
+   "📗",
+   "https://drive.google.com/drive/folders/1Hgji-J0BnPkWsbi3WFqsjs8MskCPuwHu",
+   "ดาวน์โหลด",
+   false
+  ],
+  [
+   "แผนงาน",
+   "แผนพัฒนาและแผนปฏิบัติการ",
+   "แผนปฏิบัติการประจำปีงบประมาณ 2569",
+   "ดาวน์โหลดแผนปฏิบัติการประจำปีงบประมาณ 2569",
+   "📗",
+   "https://drive.google.com/drive/folders/1gM_LYPh5gFHGRJuIj2jSAQPyWlGMs6nj",
+   "ดาวน์โหลด",
+   true
+  ],
+  [
+   "แผนงาน",
+   "แผนพัฒนาและแผนปฏิบัติการ",
+   "แผนปฏิบัติการประจำปีงบประมาณ 2570",
+   "ดาวน์โหลดแผนปฏิบัติการประจำปีงบประมาณ 2570",
+   "📗",
+   "https://drive.google.com/drive/folders/1Hgji-J0BnPkWsbi3WFqsjs8MskCPuwHu",
+   "ดาวน์โหลด",
+   true
+  ],
+  [
+   "แผนงาน",
+   "แบบฟอร์ม งป.",
+   "แบบ งป.1",
+   "แบบขออนุมัติใช้เงินตามแผนปฏิบัติการ",
+   "📝",
+   "https://drive.google.com/drive/folders/16RAiEqiJymhlSUP_7NLb_iLjzBIx9YT_",
+   "ดาวน์โหลดแบบฟอร์ม",
+   true
+  ],
+  [
+   "แผนงาน",
+   "แบบฟอร์ม งป.",
+   "แบบ งป.2",
+   "แบบขออนุมัติใช้เงินงบกลาง",
+   "📝",
+   "https://drive.google.com/drive/folders/119Q-OVZ7oAGtaMAnWmF1-FY_Fy-DEWV9",
+   "ดาวน์โหลดแบบฟอร์ม",
+   false
+  ],
+  [
+   "แผนงาน",
+   "แบบฟอร์ม งป.",
+   "แบบ งป.3",
+   "แบบขอเปลี่ยนแปลงรายละเอียดในโครงการ",
+   "📝",
+   "https://drive.google.com/drive/folders/1n9nYzCsAlIOQwX3YV36m0Gz6wo4hFGRZ",
+   "ดาวน์โหลดแบบฟอร์ม",
+   false
+  ],
+  [
+   "แผนงาน",
+   "แบบฟอร์ม งป.",
+   "แบบ งป.4",
+   "แบบขอยกเลิกโครงการ",
+   "📝",
+   "https://drive.google.com/drive/folders/1MLfysJ1Xsw1jydU7IxzPNhNm03VlkVF6",
+   "ดาวน์โหลดแบบฟอร์ม",
+   false
+  ],
+  [
+   "แผนงาน",
+   "สรุปโครงการ",
+   "แบบฟอร์มเล่มสรุปโครงการ",
+   "แบบฟอร์มสำหรับจัดทำเล่มสรุปโครงการ",
+   "📑",
+   "https://drive.google.com/drive/folders/156hYnN4HbAOHPA2btn1sLQYcP1HsfFgy",
+   "ดาวน์โหลดแบบฟอร์ม",
+   false
+  ],
+  [
+   "แผนงาน",
+   "สรุปโครงการ",
+   "ไฟล์สรุปโครงการ ปีการศึกษา 2565–2567",
+   "รวมไฟล์สรุปโครงการย้อนหลัง",
+   "🗂️",
+   "https://drive.google.com/drive/u/1/folders/1rYsNuaBlFUI4O1LsIAq-k41cc6n3Q0hk",
+   "เปิดโฟลเดอร์",
+   false
+  ],
+  [
+   "แผนงาน",
+   "สรุปโครงการ",
+   "ไฟล์สรุปโครงการ ปีการศึกษา 2568",
+   "รวมไฟล์สรุปโครงการปีการศึกษา 2568",
+   "🗂️",
+   "https://drive.google.com/drive/u/1/folders/1EXY9JAMSF6M64KmeNlfm1MeEtPxkhJaM",
+   "เปิดโฟลเดอร์",
+   false
+  ],
+  [
+   "แผนงาน",
+   "สรุปโครงการ",
+   "ส่งสรุปโครงการแนวนอน ปีการศึกษา 2569 เทอม 1",
+   "โฟลเดอร์ส่งไฟล์สรุปโครงการแนวนอน",
+   "📤",
+   "https://drive.google.com/drive/folders/1xcmLwjCnldj58h_ei8g-fENVcC5UxTTh",
+   "ส่งไฟล์",
+   false
+  ],
+  [
+   "แผนงาน",
+   "คู่มือ",
+   "คู่มือปฏิบัติงานแผนงาน",
+   "ขั้นตอนและแนวปฏิบัติของงานแผนงาน",
+   "📖",
+   "https://drive.google.com/file/d/1VJH37smuF48PMrQaCUBFZL85YWHqP4sM/view",
+   "อ่านคู่มือ",
+   false
+  ],
+  [
+   "แผนงาน",
+   "ระบบออนไลน์",
+   "ส่งโครงการใหม่ ปีงบประมาณ 2570",
+   "โฟลเดอร์ส่งโครงการใหม่สำหรับปีงบประมาณ 2570",
+   "📤",
+   "https://drive.google.com/drive/folders/14UE4whMk4jp4JT9GWB5uZrb9uPwkDYng",
+   "ส่งโครงการ",
+   false
+  ],
+  [
+   "แผนงาน",
+   "ระบบออนไลน์",
+   "ระบบจัดสรรงบประมาณ",
+   "ระบบจัดสรรงบประมาณของกลุ่มงาน",
+   "💻",
+   "https://plan-delta-one.vercel.app/",
+   "เข้าสู่ระบบ",
+   false
+  ],
+  [
+   "แผนงาน",
+   "ระบบออนไลน์",
+   "ส่งสรุปผลโครงการ ปีงบประมาณ 2569",
+   "ระบบส่งสรุปผลโครงการออนไลน์",
+   "✅",
+   "https://script.google.com/a/macros/smschool.ac.th/s/AKfycbwkJI1uWG2BhoNE1_JIOkTVd5cd3QPnQq5g5AXE6Qku7tsIh_63s2D6cqsQfNZJUX4O/exec",
+   "เข้าสู่ระบบ",
+   true
+  ],
+  [
+   "การเงิน",
+   "ค่าบำรุงการศึกษา",
+   "ตรวจสอบค่าบำรุงการศึกษา",
+   "ระบบตรวจสอบการชำระค่าบำรุงการศึกษา",
+   "🔎",
+   "https://script.google.com/a/macros/smschool.ac.th/s/AKfycbwe_Y1UkvUAA5P_1fOBrrsWk_16li6ajtz8AlL-ylZ37Nis18_nhPXZO7j20xdthOpDrw/exec",
+   "เข้าสู่ระบบ",
+   false
+  ],
+  [
+   "การเงิน",
+   "ค่าบำรุงการศึกษา",
+   "เอกสารค่าบำรุงการศึกษา",
+   "เอกสารที่เกี่ยวข้องกับค่าบำรุงการศึกษา",
+   "🏫",
+   "https://drive.google.com/drive/folders/17MEcCjQtZWe2KE7gYFPfUebqwR0plfXf",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "การเบิกจ่ายและเอกสาร",
+   "แนวทางการเบิกจ่าย การเดินทางไปราชการ",
+   "หลักเกณฑ์และเอกสารการเบิกค่าเดินทางไปราชการ",
+   "🚗",
+   "https://drive.google.com/drive/folders/1_W7pwC5awoaddZX1voQQULQLy7Nn6Rf4",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "การเบิกจ่ายและเอกสาร",
+   "การส่งใช้เงินยืม ประจำปีงบประมาณ 2569",
+   "เอกสารการส่งใช้เงินยืม",
+   "💵",
+   "https://drive.google.com/drive/folders/1WOXlF3TzixhShLtVhUhUadOBGFKyO2KZ",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "การเบิกจ่ายและเอกสาร",
+   "อนุมัติใช้เงิน",
+   "แบบฟอร์มขออนุมัติใช้เงิน",
+   "✅",
+   "https://drive.google.com/drive/folders/1Sgu7O0YMQ8NT8VOZK84J2W4-4u4ddPzC",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "การเบิกจ่ายและเอกสาร",
+   "ใบสำคัญรับเงิน",
+   "แบบฟอร์มใบสำคัญรับเงิน",
+   "🧾",
+   "https://drive.google.com/drive/folders/1qShF3lizx7evD8o8IDvDT2-QB82Apcic",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "การเบิกจ่ายและเอกสาร",
+   "อัตราการเบิกจ่ายค่าอาหาร อาหารว่างพร้อมเครื่องดื่ม",
+   "อัตราเบิกจ่ายค่าอาหารและอาหารว่าง",
+   "🍱",
+   "https://drive.google.com/drive/folders/13UTW_w7w7NP3e30VaBpEM4CtL5z0_ID1",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "การเบิกจ่ายและเอกสาร",
+   "เปลี่ยนแปลงงบดำเนินงาน",
+   "แบบฟอร์มขอเปลี่ยนแปลงงบดำเนินงาน",
+   "🔄",
+   "https://drive.google.com/drive/folders/182P0NdfnD8v9w0ba_nzF8omYwLZztPOW",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "การเบิกจ่ายและเอกสาร",
+   "ขอคืนเงินค่าเครื่องแบบอุปกรณ์",
+   "เอกสารขอคืนเงินค่าเครื่องแบบและอุปกรณ์",
+   "👕",
+   "https://drive.google.com/drive/folders/1ZswHnofZDJ8uYrlnVig_nBIzmMGtuD9g",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "สวัสดิการ",
+   "สวัสดิการค่ารักษาพยาบาล และการศึกษาบุตร",
+   "แบบฟอร์มเบิกค่ารักษาพยาบาลและค่าการศึกษาบุตร",
+   "🏥",
+   "https://drive.google.com/drive/folders/1H3oXpV3zXE5ccmJrvyEGe-uA5yZR5un8",
+   "เปิดเอกสาร",
+   false
+  ],
+  [
+   "การเงิน",
+   "หลักฐานการจ่ายเงิน",
+   "หลักฐานการจ่ายเงิน",
+   "หลักฐานการจ่ายเงินของโรงเรียน",
+   "📊",
+   "https://drive.google.com/drive/folders/1K6Wo18pPRlOKb7wHQbx3ghArKebMux2x",
+   "เปิดเอกสาร",
+   false
+  ]
+ ],
+ "announcements": [
+  [
+   "ตัวอย่าง – ลบได้: ส่งแบบ งป.1 ล่วงหน้าอย่างน้อย 7 วันก่อนจัดกิจกรรม",
+   "แนบรายละเอียดโครงการให้ครบถ้วน",
+   "แผนงาน",
+   "https://drive.google.com/drive/folders/16RAiEqiJymhlSUP_7NLb_iLjzBIx9YT_",
+   true
+  ],
+  [
+   "ตัวอย่าง – ลบได้: ปรับปรุงหน้าเว็บกลุ่มบริหารงบประมาณและแผนงานใหม่",
+   "ค้นหาเอกสารได้จากช่องค้นหาในหน้าแผนงานและการเงิน",
+   "ทั่วไป",
+   "",
+   false
+  ]
+ ],
+ "events": [
+  [
+   "ตัวอย่าง – ลบได้: ส่งสรุปผลโครงการ ภาคเรียนที่ 2",
+   "กำหนดส่ง",
+   "แผนงาน",
+   14,
+   0
+  ],
+  [
+   "ตัวอย่าง – ลบได้: ส่งใช้เงินยืมไตรมาส 1",
+   "การใช้เงิน",
+   "การเงิน",
+   5,
+   0
+  ]
+ ]
 }
