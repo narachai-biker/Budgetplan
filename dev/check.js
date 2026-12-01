@@ -8,7 +8,7 @@ const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? 'PA
 
 async function open(b, p, q = '', width = 1280) {
   const page = await b.newPage({ viewport: { width, height: 900 }, reducedMotion: q.includes('motion') ? 'no-preference' : 'reduce' });
-  await page.route('https://bp-api.test/**', r => q.includes('apifail') ? r.fulfill({ status: 500, body: 'x', headers: { 'Access-Control-Allow-Origin': '*' } }) : r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(path.join(OUT, 'api.json')) }));
+  await page.route('https://bp-api.test/**', r => q.includes('apifail') ? r.fulfill({ status: 500, body: 'x', headers: { 'Access-Control-Allow-Origin': '*' } }) : r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: q.includes('noworkflow') ? JSON.stringify(Object.assign(JSON.parse(fs.readFileSync(path.join(OUT, 'api.json'))), { workflow: [] })) : fs.readFileSync(path.join(OUT, 'api.json')) }));
   // Sandbox has no route to the logo host: serve a stand-in PNG.
   await page.route('https://lh3.googleusercontent.com/**', r => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }));
   const errors = [];
@@ -84,10 +84,15 @@ const visible = (page, sel) => page.$$eval(sel, els => els.filter(e => e.offsetP
     check('embed home: footer admin link opens admin page in new tab', adm.length === 1 && adm[0][0] === 'https://admin.test/exec?page=admin' && adm[0][1] === '_blank', JSON.stringify(adm));
     const wf = await page.$$eval('[data-test=wf-step]', e => e.map(x => x.textContent));
     check('embed home: workflow has 9 steps', wf.length === 9, wf.length);
+    check('embed home: workflow comes from sheet data', (wf[8] || '').includes('ทดสอบจากชีต'), wf[8]);
     check('embed home: workflow step 1 is งป.1 registration', (wf[0] || '').includes('ขอเลขทะเบียนคุม งป.1'), wf[0]);
     check('embed home: workflow decision shows both branches', (wf[4] || '').includes('งบประมาณเพียงพอ') && (wf[4] || '').includes('ไม่เพียงพอ'), wf[4]);
     check('embed home: workflow after info system', await page.evaluate(() => { const a = document.querySelector('iframe[data-test=info-system]'), b = document.querySelector('[data-test=wf-step]'); return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
     check('embed home: no console errors', errors.length === 0, errors.join('|'));
+    await page.close(); }
+  { const { page } = await open(b, 'embed-home', '?noworkflow=1');
+    const wf = await page.$$eval('[data-test=wf-step]', e => e.map(x => x.textContent));
+    check('embed home: built-in workflow used when sheet has no steps', wf.length === 9 && wf[8].includes('7–15 วัน'), wf[8]);
     await page.close(); }
   { const { page } = await open(b, 'embed-plan');
     check('embed plan: 16 doc cards via JSON API', await visible(page, '[data-test=doc]') === 16);

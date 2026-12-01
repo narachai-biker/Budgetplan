@@ -186,3 +186,15 @@ test('doGet format=json reports errors as JSON instead of an HTML error page', (
   const d = JSON.parse(ctx.doGet({ parameter: { format: 'json' } }).getContent());
   assert.match(d.error, /ประกาศ/);
 });
+
+test('getPageData includes workflow steps from the ขั้นตอน tab', () => {
+  const { P, tabs } = setup('');
+  tabs['ขั้นตอน'] = [['ลำดับ','ไอคอน','ขั้นตอน','ระยะเวลา','จุดตัดสินใจ','ถ้าผ่าน','ถ้าไม่ผ่าน','แสดง'],
+    [2, '🛒', 'จัดซื้อ', '7–15 วัน', false, '', '', true], [1, '🖥️', 'ขอเลข', '', false, '', '', true], [3, 'x', 'ซ่อน', '', false, '', '', false]];
+  assert.deepEqual(P.getPageData().workflow.map(s => s.text), ['ขอเลข', 'จัดซื้อ']);
+});
+
+test('getPageData works when the ขั้นตอน tab does not exist yet', () => {
+  const { P } = setup('');
+  assert.deepEqual(P.getPageData().workflow, []);
+});

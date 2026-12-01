@@ -520,25 +520,28 @@ main .skeleton{background:linear-gradient(90deg,var(--border),var(--surface),var
     { icon: '🧑‍💼', text: 'แจ้งหัวหน้างานพัสดุ', time: '15 นาที' },
     { icon: '🗣️', text: 'เสนอรองผู้อำนวยการกลุ่มบริหารงบประมาณให้ความเห็นชอบ', time: '15 นาที' },
     { icon: '✅', text: 'เสนอผู้อำนวยการอนุมัติ', time: '30 นาที' },
-    { icon: '🛒', text: 'งานพัสดุดำเนินการจัดซื้อจัดจ้าง', time: '1–3 วัน' }
+    { icon: '🛒', text: 'งานพัสดุดำเนินการจัดซื้อจัดจ้าง', time: '7–15 วัน' }
   ];
-  function workflowSection() {
-    var steps = WORKFLOW.map(function (st, i) {
+  // Steps come from the sheet tab "ขั้นตอน"; the built-in list is used until that tab has rows.
+  function workflowSection(d) {
+    var s = d.settings || {};
+    var data = (d.workflow && d.workflow.length) ? d.workflow : WORKFLOW;
+    var steps = data.map(function (st, i) {
       return h('li', { class: 'wf-step rv' + (st.decision ? ' decision' : ''), 'data-test': 'wf-step', tabindex: '0' },
         h('span', { class: 'wf-num', 'aria-hidden': 'true', text: i + 1 }),
         h('div', { class: 'wf-card' },
-          h('span', { class: 'wf-ic', 'aria-hidden': 'true', text: st.icon }),
+          h('span', { class: 'wf-ic', 'aria-hidden': 'true', text: st.icon || '•' }),
           h('div', { class: 'wf-body' },
             h('b', { text: st.text }),
             st.time ? h('span', { class: 'wf-time', text: '⏱ ' + st.time }) : null,
-            st.decision ? h('div', { class: 'wf-branch' },
-              h('span', { class: 'yes', text: '✔ ' + st.yes }), h('span', { class: 'no', text: '↩ ' + st.no })) : null)));
+            st.decision && (st.yes || st.no) ? h('div', { class: 'wf-branch' },
+              st.yes ? h('span', { class: 'yes', text: '✔ ' + st.yes }) : null, st.no ? h('span', { class: 'no', text: '↩ ' + st.no }) : null) : null)));
     });
     var list = h('ol', { class: 'wf' }, h('li', { class: 'wf-cap', 'aria-hidden': 'true', text: '🌱 เริ่มต้น' }), steps, h('li', { class: 'wf-cap', 'aria-hidden': 'true', text: '🏁 จบ' }));
     steps.forEach(function (el) { el.addEventListener('click', function () { steps.forEach(function (o) { o.classList.remove('act'); }); el.classList.add('act'); }); });
     if (!RM) { var k = 0; setInterval(function () { if (list.querySelector('.wf-step:hover')) return; steps.forEach(function (o) { o.classList.remove('act'); }); steps[k % steps.length].classList.add('act'); k++; }, 2200); }
     return h('section', { class: 'section' },
-      secTitle('🧭 ขั้นตอนการขออนุมัติดำเนินโครงการ/กิจกรรม', 'ตามแผนปฏิบัติการประจำปีงบประมาณ (คลิกที่ขั้นตอนเพื่อดูไฮไลต์)'), list);
+      secTitle('🧭 ' + (s.workflowTitle || 'ขั้นตอนการขออนุมัติดำเนินโครงการ/กิจกรรม'), s.workflowSubtitle || 'ตามแผนปฏิบัติการประจำปีงบประมาณ (คลิกที่ขั้นตอนเพื่อดูไฮไลต์)'), list);
   }
 
   function addDays(iso, n) { var x = toDate(iso); x.setDate(x.getDate() + n); return isoOf(x.getFullYear(), x.getMonth(), x.getDate()); }
@@ -550,7 +553,7 @@ main .skeleton{background:linear-gradient(90deg,var(--border),var(--surface),var
       h('main', { class: 'wrap' }, shortcutsSection(d), announcementsSection(d),
         h('section', { class: 'section two-col' }, upcomingSection(d), calendarSection(d)),
         infoSystemSection(d),
-        workflowSection()),
+        workflowSection(d)),
       footer(d));
   }
 

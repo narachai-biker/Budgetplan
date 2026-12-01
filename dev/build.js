@@ -33,7 +33,9 @@ function fixtures() {
     E('e5', 'ส่งโครงการใหม่ ปีงบประมาณ 2570', 'กำหนดส่ง', 'แผนงาน', 20),
     E('e6', 'กิจกรรมที่ผ่านไปแล้ว', 'กิจกรรม', 'ทั่วไป', -3),
   ];
-  return { today: iso(t), settings, announcements, events, documents };
+  const workflow = seed.workflow.map(([icon, text, time, decision, yes, no], i) => ({ order: i + 1, icon, text, time, decision, yes, no, visible: true }));
+  workflow[workflow.length - 1].text += ' (ทดสอบจากชีต)';
+  return { today: iso(t), settings, announcements, events, documents, workflow };
 }
 
 const stub = `<script>
@@ -48,7 +50,7 @@ ${src('Logic.gs')}
       var ev = DB.events.filter(function(e){return e.visible;});
       return { settings: DB.settings, today: DB.today,
         announcements: activeAnnouncements(DB.announcements, DB.today), events: ev,
-        documents: DB.documents.filter(function(d){return d.visible;}),
+        documents: DB.documents.filter(function(d){return d.visible;}), workflow: workflowSteps(DB.workflow),
         upcoming: upcomingEvents(ev, DB.today, 8).map(function(e){ var d=Math.max(0,daysUntil(e.start,DB.today)); return Object.assign({},e,{days:d,urgency:urgency(d)}); }) };
     },
     adminGetAll: function(){
@@ -104,7 +106,7 @@ function apiJson() {
   const ev = DB.events.filter(e => e.visible);
   return JSON.stringify({ settings: DB.settings, today: DB.today,
     announcements: ctx.activeAnnouncements(DB.announcements, DB.today), events: ev,
-    documents: DB.documents.filter(d => d.visible),
+    documents: DB.documents.filter(d => d.visible), workflow: ctx.workflowSteps(DB.workflow),
     upcoming: ctx.upcomingEvents(ev, DB.today, 8).map(e => { const d = Math.max(0, ctx.daysUntil(e.start, DB.today)); return Object.assign({}, e, { days: d, urgency: ctx.urgency(d) }); }) });
 }
 

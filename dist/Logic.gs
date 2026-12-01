@@ -3,7 +3,7 @@
  * Shared by Code.gs and loaded by Node tests.
  */
 
-var TABS = { settings: 'ตั้งค่า', ann: 'ประกาศ', events: 'กำหนดการ', docs: 'เอกสาร', admins: 'ผู้ดูแล' };
+var TABS = { settings: 'ตั้งค่า', ann: 'ประกาศ', events: 'กำหนดการ', docs: 'เอกสาร', admins: 'ผู้ดูแล', workflow: 'ขั้นตอน' };
 
 var UNITS = ['แผนงาน', 'การเงิน', 'พัสดุ', 'ทั่วไป'];
 var EVENT_TYPES = ['กำหนดส่ง', 'การใช้เงิน', 'กิจกรรม'];
@@ -26,6 +26,10 @@ var COLUMNS = {
     'คำอธิบาย': ['description', 'text'], 'ไอคอน': ['icon', 'text'], 'ลิงก์': ['link', 'text'],
     'ข้อความปุ่ม': ['buttonText', 'text'], 'ลำดับ': ['order', 'number'], 'แสดง': ['visible', 'bool'],
     'ทางลัดหน้าแรก': ['homeShortcut', 'bool']
+  },
+  'ขั้นตอน': {
+    'ลำดับ': ['order', 'number'], 'ไอคอน': ['icon', 'text'], 'ขั้นตอน': ['text', 'text'], 'ระยะเวลา': ['time', 'text'],
+    'จุดตัดสินใจ': ['decision', 'bool'], 'ถ้าผ่าน': ['yes', 'text'], 'ถ้าไม่ผ่าน': ['no', 'text'], 'แสดง': ['visible', 'bool']
   },
   'ผู้ดูแล': { 'อีเมล': ['email', 'text'], 'ชื่อ': ['name', 'text'] },
   'ตั้งค่า': { 'คีย์': ['key', 'text'], 'ค่า': ['value', 'text'] }
@@ -160,6 +164,11 @@ function docsForPage(docs, page) {
 
 function homeShortcuts(docs) {
   return (docs || []).filter(function (d) { return d.visible && d.homeShortcut; }).sort(byOrder_);
+}
+
+/** Approval workflow steps: visible only, by ลำดับ. */
+function workflowSteps(list) {
+  return (list || []).filter(function (s) { return s.visible && s.text; }).sort(byOrder_);
 }
 
 function validateRecord(tab, obj) {

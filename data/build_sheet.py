@@ -44,6 +44,17 @@ doc_rows = [[f'd{i+1}', pg, cat, title, desc, icon, link, btn, i + 1, True, home
 ws = tab('เอกสาร', ['id', 'หน้า', 'หมวด', 'ชื่อ', 'คำอธิบาย', 'ไอคอน', 'ลิงก์', 'ข้อความปุ่ม', 'ลำดับ', 'แสดง', 'ทางลัดหน้าแรก'], doc_rows, [8, 10, 26, 44, 44, 7, 50, 16, 7, 8, 13])
 dv(ws, '"แผนงาน,การเงิน"', 'B'); dv(ws, '"TRUE,FALSE"', 'J'); dv(ws, '"TRUE,FALSE"', 'K')
 
+WF_HEAD = ['ลำดับ', 'ไอคอน', 'ขั้นตอน', 'ระยะเวลา', 'จุดตัดสินใจ', 'ถ้าผ่าน', 'ถ้าไม่ผ่าน', 'แสดง']
+wf_rows = [[i + 1, ic, t, tm, dec, y, n, True] for i, (ic, t, tm, dec, y, n) in enumerate(seed['workflow'])]
+ws = tab('ขั้นตอน', WF_HEAD, wf_rows, [7, 7, 60, 12, 12, 40, 40, 8])
+dv(ws, '"TRUE,FALSE"', 'E'); dv(ws, '"TRUE,FALSE"', 'H')
+
+# Separate CSV for sheets created before this tab existed: File → Import → "Insert new sheet(s)".
+import csv
+with open(ROOT / 'dist' / 'ขั้นตอน.csv', 'w', newline='', encoding='utf-8') as f:
+    w = csv.writer(f); w.writerow(WF_HEAD)
+    for r in wf_rows: w.writerow(['TRUE' if v is True else 'FALSE' if v is False else v for v in r])
+
 tab('ผู้ดูแล', ['อีเมล', 'ชื่อ'], [['your.name@smschool.ac.th', 'ใส่อีเมลผู้ดูแลแทนแถวนี้']], [36, 30])
 
 for w in wb.worksheets:

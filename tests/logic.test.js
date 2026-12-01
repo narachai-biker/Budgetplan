@@ -118,3 +118,15 @@ test('objectToRow keeps values of unknown (extra) columns from existing row', ()
   assert.equal(row[9], 'โน้ตของฉัน');
   assert.equal(row[1], 't');
 });
+
+const WF_H = ['ลำดับ','ไอคอน','ขั้นตอน','ระยะเวลา','จุดตัดสินใจ','ถ้าผ่าน','ถ้าไม่ผ่าน','แสดง'];
+test('rowsToObjects maps workflow tab', () => {
+  const out = L.rowsToObjects('ขั้นตอน', [WF_H, [9, '🛒', 'งานพัสดุดำเนินการจัดซื้อจัดจ้าง', '7–15 วัน', false, '', '', true], [5, '📋', 'ตรวจงบ', '20 นาที', true, 'พอ', 'ไม่พอ', true]]);
+  assert.deepEqual(out[0], { order: 9, icon: '🛒', text: 'งานพัสดุดำเนินการจัดซื้อจัดจ้าง', time: '7–15 วัน', decision: false, yes: '', no: '', visible: true });
+  assert.equal(out[1].decision, true);
+});
+test('workflowSteps keeps visible steps sorted by order', () => {
+  const s = (order, visible) => ({ order, icon: '', text: 't' + order, time: '', decision: false, yes: '', no: '', visible });
+  assert.deepEqual(L.workflowSteps([s(3, true), s(1, true), s(2, false)]).map(x => x.text), ['t1', 't3']);
+  assert.deepEqual(L.workflowSteps([]), []);
+});

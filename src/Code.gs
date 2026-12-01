@@ -52,6 +52,12 @@ function read_(tab) {
   return rowsToObjects(tab, sheet_(tab).getDataRange().getValues());
 }
 
+/** Like read_ but an absent tab gives [] (for optional tabs added after install). */
+function readOptional_(tab) {
+  var sh = ss_().getSheetByName(tab);
+  return sh ? rowsToObjects(tab, sh.getDataRange().getValues()) : [];
+}
+
 function today_() {
   return Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
 }
@@ -78,6 +84,7 @@ function getPageData() {
       var days = Math.max(0, daysUntil(e.start, today));
       return Object.assign({}, e, { days: days, urgency: urgency(days) });
     }),
+    workflow: workflowSteps(readOptional_(TABS.workflow)),
     today: today
   };
   try { cache.put(CACHE_KEY, JSON.stringify(data), CACHE_TTL); } catch (err) { /* >100KB: skip cache */ }
